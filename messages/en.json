@@ -643,13 +643,6 @@
     "running": "Analyzing…",
     "wait": "This can take a minute.",
     "sends": "Sends your CV and the description to Anthropic.",
-    "blockers": {
-      "not_configured": "Analysis is off: ANTHROPIC_API_KEY is missing in kairo-api/.env.",
-      "cv_missing": "Save your CV first.",
-      "description_missing": "This job has no description. Paste it when editing the job.",
-      "goToCv": "Go to My CV",
-      "editJob": "Edit the job"
-    },
     "failures": {
       "not_configured": "Analysis is off: ANTHROPIC_API_KEY is missing in kairo-api/.env.",
       "cv_missing": "Save your CV first.",
@@ -695,6 +688,53 @@
       "task": "Task",
       "addTask": "Add as a task: {topic}",
       "inTasks": "In your tasks"
+    }
+  },
+  "Ai": {
+    "blockers": {
+      "not_configured": "Analysis is off: ANTHROPIC_API_KEY is missing in kairo-api/.env.",
+      "cv_missing": "Save your CV first.",
+      "description_missing": "This job has no description. Paste it when editing the job.",
+      "goToCv": "Go to My CV",
+      "editJob": "Edit the job"
+    }
+  },
+  "TailoredCv": {
+    "title": "Tailored CV",
+    "intro": "Claude makes a version of your CV for this job, in the Harvard format: it chooses, orders and rewords what your CV already says, without inventing anything.",
+    "language": "CV language",
+    "languages": {
+      "es": "Spanish",
+      "en": "English"
+    },
+    "generate": "Generate",
+    "generateAgain": "Generate again",
+    "retry": "Try again",
+    "running": "Generating…",
+    "wait": "This can take a minute.",
+    "sends": "Sends your CV and the description to Anthropic.",
+    "failures": {
+      "not_configured": "The tailored CV is off: ANTHROPIC_API_KEY is missing in kairo-api/.env.",
+      "cv_missing": "Save your CV first.",
+      "description_missing": "This job has no description.",
+      "refused": "The model declined to make this CV. Check the description and try again.",
+      "invalid": "The model's answer was not a valid CV, so nothing was saved. Try again.",
+      "failed": "The Claude API failed. Try again in a moment.",
+      "jobGone": "That job no longer exists.",
+      "unexpected": "Something went wrong. Try again."
+    },
+    "check": "Check that everything is true before sending it. Claude must not invent, but it can make mistakes.",
+    "changed": {
+      "cv": "Your CV changed since this one was made.",
+      "description": "The description changed since this one was made.",
+      "generateAgain": "Generate it again to bring it up to date."
+    },
+    "changes": "{count, plural, one {What changed and why (# change)} other {What changed and why (# changes)}}",
+    "meta": "Made on <date></date> with {model}.",
+    "edited": "With your edits.",
+    "writtenIn": {
+      "es": "Written in Spanish.",
+      "en": "Written in English."
     }
   }
 }

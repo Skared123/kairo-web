@@ -468,6 +468,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/jobs/{jobId}/tailored-cv": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["TailoredCvController_get"];
+        put?: never;
+        post: operations["TailoredCvController_generate"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["TailoredCvController_edit"];
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -2839,6 +2855,420 @@ export interface operations {
                         configured: boolean;
                     };
                 };
+            };
+        };
+    };
+    TailoredCvController_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                jobId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        content: {
+                            header: {
+                                /** @description The name exactly as the CV writes it. */
+                                name: string;
+                                /** @description One line on who the person is, aimed at the posting; null if none. */
+                                headline: string | null;
+                                /** @description City and country as the CV writes them; null if the CV has none. */
+                                location: string | null;
+                                /** @description Exactly as in the CV; null if none. */
+                                email: string | null;
+                                /** @description Exactly as in the CV; null if none. */
+                                phone: string | null;
+                                /** @description Only links the CV has. */
+                                links: {
+                                    /** @description Such as "LinkedIn", "GitHub" or "Portfolio". */
+                                    label: string;
+                                    /**
+                                     * Format: uri
+                                     * @description An http or https link exactly as in the CV.
+                                     */
+                                    url: string;
+                                }[];
+                            };
+                            /** @description Two or three lines aimed at the posting, from what the CV shows; or null. */
+                            summary: string | null;
+                            /** @description Reverse chronological order. */
+                            experience: {
+                                organization: string;
+                                location: string | null;
+                                role: string;
+                                /** @description As the CV writes it, such as "Jan 2022" or "2022". */
+                                start: string;
+                                /** @description As the CV writes it; null for a current role. */
+                                end: string | null;
+                                /** @description Achievements from the CV, starting with an action verb, most relevant to the posting first. */
+                                bullets: string[];
+                            }[];
+                            /** @description Projects the CV mentions; an empty list if none. */
+                            projects: {
+                                name: string;
+                                description: string | null;
+                                bullets: string[];
+                            }[];
+                            /** @description Reverse chronological order; an empty list if the CV has none. */
+                            education: {
+                                institution: string;
+                                location: string | null;
+                                degree: string;
+                                start: string | null;
+                                end: string | null;
+                                details: string[];
+                            }[];
+                            /** @description Skills from the CV, grouped, the ones the posting asks for first. */
+                            skills: {
+                                /** @description Such as "Languages", "Frameworks" or "Spoken languages". */
+                                label: string;
+                                items: string[];
+                            }[];
+                        };
+                        /** @description The main changes from the original CV, most important first. */
+                        changes: {
+                            /** @description What was chosen, moved, reworded or left out. */
+                            change: string;
+                            /** @description Why, for this posting. */
+                            reason: string;
+                        }[];
+                        /** @enum {string} */
+                        language: "es" | "en";
+                        edited: boolean;
+                        model: string;
+                        /** Format: date-time */
+                        createdAt: string;
+                        /** Format: date-time */
+                        updatedAt: string;
+                        cvChanged: boolean;
+                        descriptionChanged: boolean;
+                    };
+                };
+            };
+            /** @description Job not found, or tailored_cv_not_found before the first generation */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    TailoredCvController_generate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                jobId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @enum {string} */
+                    language: "es" | "en";
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        content: {
+                            header: {
+                                /** @description The name exactly as the CV writes it. */
+                                name: string;
+                                /** @description One line on who the person is, aimed at the posting; null if none. */
+                                headline: string | null;
+                                /** @description City and country as the CV writes them; null if the CV has none. */
+                                location: string | null;
+                                /** @description Exactly as in the CV; null if none. */
+                                email: string | null;
+                                /** @description Exactly as in the CV; null if none. */
+                                phone: string | null;
+                                /** @description Only links the CV has. */
+                                links: {
+                                    /** @description Such as "LinkedIn", "GitHub" or "Portfolio". */
+                                    label: string;
+                                    /**
+                                     * Format: uri
+                                     * @description An http or https link exactly as in the CV.
+                                     */
+                                    url: string;
+                                }[];
+                            };
+                            /** @description Two or three lines aimed at the posting, from what the CV shows; or null. */
+                            summary: string | null;
+                            /** @description Reverse chronological order. */
+                            experience: {
+                                organization: string;
+                                location: string | null;
+                                role: string;
+                                /** @description As the CV writes it, such as "Jan 2022" or "2022". */
+                                start: string;
+                                /** @description As the CV writes it; null for a current role. */
+                                end: string | null;
+                                /** @description Achievements from the CV, starting with an action verb, most relevant to the posting first. */
+                                bullets: string[];
+                            }[];
+                            /** @description Projects the CV mentions; an empty list if none. */
+                            projects: {
+                                name: string;
+                                description: string | null;
+                                bullets: string[];
+                            }[];
+                            /** @description Reverse chronological order; an empty list if the CV has none. */
+                            education: {
+                                institution: string;
+                                location: string | null;
+                                degree: string;
+                                start: string | null;
+                                end: string | null;
+                                details: string[];
+                            }[];
+                            /** @description Skills from the CV, grouped, the ones the posting asks for first. */
+                            skills: {
+                                /** @description Such as "Languages", "Frameworks" or "Spoken languages". */
+                                label: string;
+                                items: string[];
+                            }[];
+                        };
+                        /** @description The main changes from the original CV, most important first. */
+                        changes: {
+                            /** @description What was chosen, moved, reworded or left out. */
+                            change: string;
+                            /** @description Why, for this posting. */
+                            reason: string;
+                        }[];
+                        /** @enum {string} */
+                        language: "es" | "en";
+                        edited: boolean;
+                        model: string;
+                        /** Format: date-time */
+                        createdAt: string;
+                        /** Format: date-time */
+                        updatedAt: string;
+                        cvChanged: boolean;
+                        descriptionChanged: boolean;
+                    };
+                };
+            };
+            /** @description cv_missing, description_missing, or invalid fields */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Job not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description tailoring_refused, tailoring_invalid or tailoring_failed */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description ai_not_configured: ANTHROPIC_API_KEY is not set */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    TailoredCvController_edit: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                jobId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    content: {
+                        header: {
+                            /** @description The name exactly as the CV writes it. */
+                            name: string;
+                            /** @description One line on who the person is, aimed at the posting; null if none. */
+                            headline: string | null;
+                            /** @description City and country as the CV writes them; null if the CV has none. */
+                            location: string | null;
+                            /** @description Exactly as in the CV; null if none. */
+                            email: string | null;
+                            /** @description Exactly as in the CV; null if none. */
+                            phone: string | null;
+                            /** @description Only links the CV has. */
+                            links: {
+                                /** @description Such as "LinkedIn", "GitHub" or "Portfolio". */
+                                label: string;
+                                /**
+                                 * Format: uri
+                                 * @description An http or https link exactly as in the CV.
+                                 */
+                                url: string;
+                            }[];
+                        };
+                        /** @description Two or three lines aimed at the posting, from what the CV shows; or null. */
+                        summary: string | null;
+                        /** @description Reverse chronological order. */
+                        experience: {
+                            organization: string;
+                            location: string | null;
+                            role: string;
+                            /** @description As the CV writes it, such as "Jan 2022" or "2022". */
+                            start: string;
+                            /** @description As the CV writes it; null for a current role. */
+                            end: string | null;
+                            /** @description Achievements from the CV, starting with an action verb, most relevant to the posting first. */
+                            bullets: string[];
+                        }[];
+                        /** @description Projects the CV mentions; an empty list if none. */
+                        projects: {
+                            name: string;
+                            description: string | null;
+                            bullets: string[];
+                        }[];
+                        /** @description Reverse chronological order; an empty list if the CV has none. */
+                        education: {
+                            institution: string;
+                            location: string | null;
+                            degree: string;
+                            start: string | null;
+                            end: string | null;
+                            details: string[];
+                        }[];
+                        /** @description Skills from the CV, grouped, the ones the posting asks for first. */
+                        skills: {
+                            /** @description Such as "Languages", "Frameworks" or "Spoken languages". */
+                            label: string;
+                            items: string[];
+                        }[];
+                    };
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        content: {
+                            header: {
+                                /** @description The name exactly as the CV writes it. */
+                                name: string;
+                                /** @description One line on who the person is, aimed at the posting; null if none. */
+                                headline: string | null;
+                                /** @description City and country as the CV writes them; null if the CV has none. */
+                                location: string | null;
+                                /** @description Exactly as in the CV; null if none. */
+                                email: string | null;
+                                /** @description Exactly as in the CV; null if none. */
+                                phone: string | null;
+                                /** @description Only links the CV has. */
+                                links: {
+                                    /** @description Such as "LinkedIn", "GitHub" or "Portfolio". */
+                                    label: string;
+                                    /**
+                                     * Format: uri
+                                     * @description An http or https link exactly as in the CV.
+                                     */
+                                    url: string;
+                                }[];
+                            };
+                            /** @description Two or three lines aimed at the posting, from what the CV shows; or null. */
+                            summary: string | null;
+                            /** @description Reverse chronological order. */
+                            experience: {
+                                organization: string;
+                                location: string | null;
+                                role: string;
+                                /** @description As the CV writes it, such as "Jan 2022" or "2022". */
+                                start: string;
+                                /** @description As the CV writes it; null for a current role. */
+                                end: string | null;
+                                /** @description Achievements from the CV, starting with an action verb, most relevant to the posting first. */
+                                bullets: string[];
+                            }[];
+                            /** @description Projects the CV mentions; an empty list if none. */
+                            projects: {
+                                name: string;
+                                description: string | null;
+                                bullets: string[];
+                            }[];
+                            /** @description Reverse chronological order; an empty list if the CV has none. */
+                            education: {
+                                institution: string;
+                                location: string | null;
+                                degree: string;
+                                start: string | null;
+                                end: string | null;
+                                details: string[];
+                            }[];
+                            /** @description Skills from the CV, grouped, the ones the posting asks for first. */
+                            skills: {
+                                /** @description Such as "Languages", "Frameworks" or "Spoken languages". */
+                                label: string;
+                                items: string[];
+                            }[];
+                        };
+                        /** @description The main changes from the original CV, most important first. */
+                        changes: {
+                            /** @description What was chosen, moved, reworded or left out. */
+                            change: string;
+                            /** @description Why, for this posting. */
+                            reason: string;
+                        }[];
+                        /** @enum {string} */
+                        language: "es" | "en";
+                        edited: boolean;
+                        model: string;
+                        /** Format: date-time */
+                        createdAt: string;
+                        /** Format: date-time */
+                        updatedAt: string;
+                        cvChanged: boolean;
+                        descriptionChanged: boolean;
+                    };
+                };
+            };
+            /** @description Content that does not pass the schema */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Job not found, or tailored_cv_not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

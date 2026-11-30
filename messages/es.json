@@ -643,13 +643,6 @@
     "running": "Analizando…",
     "wait": "Puede tardar un minuto.",
     "sends": "Manda tu CV y la descripción a Anthropic.",
-    "blockers": {
-      "not_configured": "El análisis no está activado: falta ANTHROPIC_API_KEY en kairo-api/.env.",
-      "cv_missing": "Primero guarda tu CV.",
-      "description_missing": "Esta vacante no tiene descripción. Pégala al editar la vacante.",
-      "goToCv": "Ir a Mi CV",
-      "editJob": "Editar la vacante"
-    },
     "failures": {
       "not_configured": "El análisis no está activado: falta ANTHROPIC_API_KEY en kairo-api/.env.",
       "cv_missing": "Primero guarda tu CV.",
@@ -695,6 +688,53 @@
       "task": "Tarea",
       "addTask": "Agregar como tarea: {topic}",
       "inTasks": "En tus tareas"
+    }
+  },
+  "Ai": {
+    "blockers": {
+      "not_configured": "El análisis no está activado: falta ANTHROPIC_API_KEY en kairo-api/.env.",
+      "cv_missing": "Primero guarda tu CV.",
+      "description_missing": "Esta vacante no tiene descripción. Pégala al editar la vacante.",
+      "goToCv": "Ir a Mi CV",
+      "editJob": "Editar la vacante"
+    }
+  },
+  "TailoredCv": {
+    "title": "CV a la medida",
+    "intro": "Claude arma una versión de tu CV para esta vacante, en formato Harvard: elige, ordena y reescribe lo que ya dice tu CV, sin inventar nada.",
+    "language": "Idioma del CV",
+    "languages": {
+      "es": "Español",
+      "en": "Inglés"
+    },
+    "generate": "Generar",
+    "generateAgain": "Volver a generar",
+    "retry": "Reintentar",
+    "running": "Generando…",
+    "wait": "Puede tardar un minuto.",
+    "sends": "Manda tu CV y la descripción a Anthropic.",
+    "failures": {
+      "not_configured": "El CV a la medida no está activado: falta ANTHROPIC_API_KEY en kairo-api/.env.",
+      "cv_missing": "Primero guarda tu CV.",
+      "description_missing": "Esta vacante no tiene descripción.",
+      "refused": "El modelo no quiso generar este CV. Revisa la descripción e intenta de nuevo.",
+      "invalid": "La respuesta del modelo no fue un CV válido, así que no se guardó. Intenta de nuevo.",
+      "failed": "La API de Claude falló. Intenta de nuevo en un momento.",
+      "jobGone": "Esa vacante ya no existe.",
+      "unexpected": "Algo salió mal. Intenta de nuevo."
+    },
+    "check": "Revisa que todo sea cierto antes de enviarlo. Claude tiene prohibido inventar, pero puede equivocarse.",
+    "changed": {
+      "cv": "Tu CV cambió desde que se generó este.",
+      "description": "La descripción cambió desde que se generó este.",
+      "generateAgain": "Vuelve a generarlo para ponerlo al día."
+    },
+    "changes": "{count, plural, one {Qué cambió y por qué (# cambio)} other {Qué cambió y por qué (# cambios)}}",
+    "meta": "Generado el <date></date> con {model}.",
+    "edited": "Con tus ediciones.",
+    "writtenIn": {
+      "es": "Escrito en español.",
+      "en": "Escrito en inglés."
     }
   }
 }

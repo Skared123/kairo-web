@@ -94,3 +94,7 @@ export type Cv = paths["/cv"]["get"]["responses"][200]["content"]["application/j
 /** A job's latest analysis, as `GET /jobs/{jobId}/analysis` returns it (API decisions 046 and 047). */
 export type Analysis = paths["/jobs/{jobId}/analysis"]["get"]["responses"][200]["content"]["application/json"];
 export type AnalysisRequirement = Analysis["requirements"][number];
+
+/** A job's tailored CV, as `GET /jobs/{jobId}/tailored-cv` returns it (API decisions 051 to 054). */
+export type TailoredCv = paths["/jobs/{jobId}/tailored-cv"]["get"]["responses"][200]["content"]["application/json"];
+export type TailoredCvContent = TailoredCv["content"];

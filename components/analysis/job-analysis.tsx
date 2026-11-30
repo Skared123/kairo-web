@@ -4,11 +4,12 @@ import { AlertTriangle, Check, CircleDashed, Loader2, Sparkles, X, type LucideIc
 import { useLocale, useTranslations } from "next-intl";
 import { useState, useTransition, type ReactNode } from "react";
 import { GapToLearning, TopicToTask } from "@/components/analysis/analysis-actions";
+import { BlockerNotice } from "@/components/analysis/blocker-notice";
 import { ClientDate } from "@/components/client-date";
 import { Button } from "@/components/ui/button";
 import { FieldError } from "@/components/ui/field";
-import { Link, useRouter } from "@/i18n/navigation";
-import { analysisFailure, sortRequirements, type AnalysisBlocker, type AnalysisFailure } from "@/lib/analysis";
+import { useRouter } from "@/i18n/navigation";
+import { aiFailure, sortRequirements, type AiFailure, type AnalysisBlocker } from "@/lib/analysis";
 import { skillKey } from "@/lib/forms/learning-schema";
 import { browserApi } from "@/lib/api/browser";
 import type { Analysis, AnalysisRequirement, Skill } from "@/lib/api/types";
@@ -49,7 +50,7 @@ export function JobAnalysis({
   const locale = useLocale();
   const router = useRouter();
   const [pending, startTransition] = useTransition();
-  const [failure, setFailure] = useState<AnalysisFailure | null>(null);
+  const [failure, setFailure] = useState<AiFailure | null>(null);
 
   function run() {
     setFailure(null);
@@ -60,7 +61,7 @@ export function JobAnalysis({
           body: { language: locale === "en" ? "en" : "es" },
         });
         if (!response.ok) {
-          setFailure(analysisFailure(response.status, (error as { error?: string } | undefined)?.error));
+          setFailure(aiFailure(response.status, (error as { error?: string } | undefined)?.error));
           return;
         }
       } catch {
@@ -88,27 +89,6 @@ export function JobAnalysis({
 
       {analysis && <AnalysisView jobId={jobId} analysis={analysis} skills={skills} taskTitles={taskTitles} />}
     </div>
-  );
-}
-
-/** What stops the analysis, and where to fix it. */
-function BlockerNotice({ blocker, jobId }: { blocker: AnalysisBlocker; jobId: string }) {
-  const t = useTranslations("Analysis.blockers");
-  const link =
-    blocker === "cv_missing"
-      ? { href: "/cv", label: t("goToCv") }
-      : blocker === "description_missing"
-        ? { href: `/jobs/${jobId}/edit`, label: t("editJob") }
-        : null;
-  return (
-    <p className="flex flex-wrap items-center gap-x-2 gap-y-1 rounded-lg border border-dashed p-3 text-sm">
-      <span>{t(blocker)}</span>
-      {link && (
-        <Link href={link.href} className="font-medium underline underline-offset-4">
-          {link.label}
-        </Link>
-      )}
-    </p>
   );
 }
 

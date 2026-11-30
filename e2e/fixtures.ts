@@ -114,6 +114,12 @@ export class Api {
     expect(res.status()).toBe(200);
   }
 
+  /** Generates the tailored CV of one of the signed-in admin's jobs, from whatever the fake Claude API answers. */
+  async runTailoredCv(jobId: string, language = "en"): Promise<void> {
+    const res = await this.context.post(`/jobs/${jobId}/tailored-cv`, { data: { language } });
+    expect(res.status()).toBe(200);
+  }
+
   /** Saves the signed-in admin's CV. */
   async saveCv(content: string): Promise<void> {
     const res = await this.context.put("/cv", { data: { content } });

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { analysisBlocker, analysisFailure, sortRequirements } from "./analysis";
+import { aiFailure, analysisBlocker, sortRequirements } from "./analysis";
 import type { AnalysisRequirement } from "./api/types";
 
 describe("analysisBlocker", () => {
@@ -11,20 +11,26 @@ describe("analysisBlocker", () => {
   });
 });
 
-describe("analysisFailure", () => {
+describe("aiFailure", () => {
   it("turns the API's errors into messages", () => {
-    expect(analysisFailure(503, "ai_not_configured")).toBe("not_configured");
-    expect(analysisFailure(400, "cv_missing")).toBe("cv_missing");
-    expect(analysisFailure(400, "description_missing")).toBe("description_missing");
-    expect(analysisFailure(502, "analysis_refused")).toBe("refused");
-    expect(analysisFailure(502, "analysis_invalid")).toBe("invalid");
-    expect(analysisFailure(502, "analysis_failed")).toBe("failed");
+    expect(aiFailure(503, "ai_not_configured")).toBe("not_configured");
+    expect(aiFailure(400, "cv_missing")).toBe("cv_missing");
+    expect(aiFailure(400, "description_missing")).toBe("description_missing");
+    expect(aiFailure(502, "analysis_refused")).toBe("refused");
+    expect(aiFailure(502, "analysis_invalid")).toBe("invalid");
+    expect(aiFailure(502, "analysis_failed")).toBe("failed");
+  });
+
+  it("reads a tailored CV's errors the same way", () => {
+    expect(aiFailure(502, "tailoring_refused")).toBe("refused");
+    expect(aiFailure(502, "tailoring_invalid")).toBe("invalid");
+    expect(aiFailure(502, "tailoring_failed")).toBe("failed");
   });
 
   it("tells a job deleted meanwhile from anything else", () => {
-    expect(analysisFailure(404, undefined)).toBe("jobGone");
-    expect(analysisFailure(500, undefined)).toBe("unexpected");
-    expect(analysisFailure(504, "something_new")).toBe("unexpected");
+    expect(aiFailure(404, undefined)).toBe("jobGone");
+    expect(aiFailure(500, undefined)).toBe("unexpected");
+    expect(aiFailure(504, "something_new")).toBe("unexpected");
   });
 });
 
