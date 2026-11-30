@@ -10,7 +10,8 @@
     "today": "Today",
     "contacts": "Contacts",
     "learning": "Learning",
-    "nav": "Sections"
+    "nav": "Sections",
+    "cv": "My CV"
   },
   "Preferences": {
     "darkTheme": "Dark theme",
@@ -618,5 +619,18 @@
       "saving": "Saving…",
       "notBeforeToday": "Pick today or a later day."
     }
+  },
+  "Cv": {
+    "title": "My CV",
+    "description": "Your CV as text. The AI analysis compares it with each job.",
+    "privacy": "Your CV is kept only in Kairo's database, on this computer. It is sent to the Anthropic API each time you analyze a job, and never anywhere else.",
+    "field": "Your CV",
+    "placeholder": "Paste your CV here: experience, projects, skills, languages…",
+    "updatedAt": "Saved on <date></date>",
+    "never": "Not saved yet.",
+    "length": "{count} of {max} characters",
+    "save": "Save CV",
+    "saving": "Saving…",
+    "saved": "Saved"
   }
 }

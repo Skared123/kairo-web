@@ -102,6 +102,19 @@ export class Api {
     return (await res.json()).id;
   }
 
+  /** Saves the signed-in admin's CV. */
+  async saveCv(content: string): Promise<void> {
+    const res = await this.context.put("/cv", { data: { content } });
+    expect(res.status()).toBe(200);
+  }
+
+  /** Reads the signed-in admin's CV. */
+  async getCv(): Promise<{ content: string; updatedAt: string | null }> {
+    const res = await this.context.get("/cv");
+    expect(res.status()).toBe(200);
+    return res.json();
+  }
+
   /** Reads one of the signed-in admin's contacts. */
   async getContact(id: string): Promise<Record<string, unknown>> {
     const res = await this.context.get(`/contacts/${id}`);

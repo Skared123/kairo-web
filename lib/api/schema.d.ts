@@ -420,6 +420,54 @@ export interface paths {
         patch: operations["SkillsController_rename"];
         trace?: never;
     };
+    "/cv": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["CvController_get"];
+        put: operations["CvController_save"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/jobs/{jobId}/analysis": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["AnalysisController_get"];
+        put?: never;
+        post: operations["AnalysisController_run"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/ai/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["AiController_status"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -2545,6 +2593,252 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    CvController_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        content: string;
+                        /** Format: date-time */
+                        updatedAt: string | null;
+                    };
+                };
+            };
+        };
+    };
+    CvController_save: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    content: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        content: string;
+                        /** Format: date-time */
+                        updatedAt: string | null;
+                    };
+                };
+            };
+            /** @description A CV longer than 50,000 characters, or invalid fields */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AnalysisController_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                jobId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @description How well the CV fits the posting as a whole.
+                         * @enum {string}
+                         */
+                        fit: "high" | "medium" | "low";
+                        /** @description One or two sentences on why: what fits best, and the main gaps. */
+                        fitReason: string;
+                        /** @description Every requirement the posting states, required ones first. */
+                        requirements: {
+                            /** @description What the posting asks for, in a few words. */
+                            text: string;
+                            /**
+                             * @description Whether the posting requires it or only would like it.
+                             * @enum {string}
+                             */
+                            importance: "required" | "nice_to_have";
+                            /**
+                             * @description Whether the CV shows it fully, in part, or not at all.
+                             * @enum {string}
+                             */
+                            match: "met" | "partial" | "missing";
+                            /** @description The part of the CV that shows it, briefly; null when it is missing. */
+                            evidence: string | null;
+                            /** @description The skill or technology it names, as a short name such as "Kubernetes"; null if none. */
+                            skill: string | null;
+                        }[];
+                        /** @description What to prepare for the interviews, most important first. */
+                        prepTopics: {
+                            /** @description Something to prepare for the interviews. */
+                            topic: string;
+                            /** @description Why it matters for this posting and this CV. */
+                            why: string;
+                        }[];
+                        /** @enum {string} */
+                        language: "es" | "en";
+                        model: string;
+                        /** Format: date-time */
+                        createdAt: string;
+                        cvChanged: boolean;
+                        descriptionChanged: boolean;
+                    };
+                };
+            };
+            /** @description Job not found, or analysis_not_found before the first run */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AnalysisController_run: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                jobId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @enum {string} */
+                    language: "es" | "en";
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @description How well the CV fits the posting as a whole.
+                         * @enum {string}
+                         */
+                        fit: "high" | "medium" | "low";
+                        /** @description One or two sentences on why: what fits best, and the main gaps. */
+                        fitReason: string;
+                        /** @description Every requirement the posting states, required ones first. */
+                        requirements: {
+                            /** @description What the posting asks for, in a few words. */
+                            text: string;
+                            /**
+                             * @description Whether the posting requires it or only would like it.
+                             * @enum {string}
+                             */
+                            importance: "required" | "nice_to_have";
+                            /**
+                             * @description Whether the CV shows it fully, in part, or not at all.
+                             * @enum {string}
+                             */
+                            match: "met" | "partial" | "missing";
+                            /** @description The part of the CV that shows it, briefly; null when it is missing. */
+                            evidence: string | null;
+                            /** @description The skill or technology it names, as a short name such as "Kubernetes"; null if none. */
+                            skill: string | null;
+                        }[];
+                        /** @description What to prepare for the interviews, most important first. */
+                        prepTopics: {
+                            /** @description Something to prepare for the interviews. */
+                            topic: string;
+                            /** @description Why it matters for this posting and this CV. */
+                            why: string;
+                        }[];
+                        /** @enum {string} */
+                        language: "es" | "en";
+                        model: string;
+                        /** Format: date-time */
+                        createdAt: string;
+                        cvChanged: boolean;
+                        descriptionChanged: boolean;
+                    };
+                };
+            };
+            /** @description cv_missing, description_missing, or invalid fields */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Job not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description analysis_refused, analysis_invalid or analysis_failed */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description ai_not_configured: ANTHROPIC_API_KEY is not set */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AiController_status: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        configured: boolean;
+                    };
+                };
             };
         };
     };

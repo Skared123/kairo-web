@@ -10,7 +10,8 @@
     "today": "Hoy",
     "contacts": "Contactos",
     "learning": "Aprendizaje",
-    "nav": "Secciones"
+    "nav": "Secciones",
+    "cv": "Mi CV"
   },
   "Preferences": {
     "darkTheme": "Tema oscuro",
@@ -618,5 +619,18 @@
       "saving": "Guardando…",
       "notBeforeToday": "Elige hoy o un día después."
     }
+  },
+  "Cv": {
+    "title": "Mi CV",
+    "description": "Tu CV como texto. El análisis con IA lo compara con cada vacante.",
+    "privacy": "Tu CV se guarda solo en la base de datos de Kairo, en esta computadora. Se manda a la API de Anthropic cada vez que analizas una vacante, y nunca a ningún otro lado.",
+    "field": "Tu CV",
+    "placeholder": "Pega aquí tu CV: experiencia, proyectos, habilidades, idiomas…",
+    "updatedAt": "Guardado el <date></date>",
+    "never": "Todavía no lo guardas.",
+    "length": "{count} de {max} caracteres",
+    "save": "Guardar CV",
+    "saving": "Guardando…",
+    "saved": "Guardado"
   }
 }

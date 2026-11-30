@@ -87,3 +87,6 @@ export type Skill = paths["/skills"]["get"]["responses"][200]["content"]["applic
 
 /** The study item Today shows, or null (API decision 042). */
 export type Focus = Today["focus"];
+
+/** The user's CV as text, as `GET /cv` returns it (API decision 045). `updatedAt` is null before the first save. */
+export type Cv = paths["/cv"]["get"]["responses"][200]["content"]["application/json"];

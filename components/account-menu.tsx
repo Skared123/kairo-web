@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronDown, CircleUser, KeyRound, LogOut, Moon, Users } from "lucide-react";
+import { ChevronDown, CircleUser, FileText, KeyRound, LogOut, Moon, Users } from "lucide-react";
 import { hasLocale, useLocale, useTranslations } from "next-intl";
 import { useTheme } from "next-themes";
 import { useSyncExternalStore } from "react";
@@ -23,8 +23,8 @@ import { browserApi } from "@/lib/api/browser";
 const subscribe = () => () => {};
 
 /**
- * The menu under the user's name (decision 044): who is signed in, admin and password, the language, the theme and
- * sign-out. It reads the path to change the language, so it goes behind <Suspense>.
+ * The menu under the user's name (decision 044): who is signed in, their CV, admin and password, the language, the
+ * theme and sign-out. It reads the path to change the language, so it goes behind <Suspense>.
  */
 export function AccountMenu({ name, email, isAdmin }: { name: string; email: string; isAdmin: boolean }) {
   const t = useTranslations("AppHeader");
@@ -62,6 +62,12 @@ export function AccountMenu({ name, email, isAdmin }: { name: string; email: str
           <span className="truncate text-xs font-normal text-muted-foreground">{email}</span>
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
+        <DropdownMenuItem asChild>
+          <Link href="/cv">
+            <FileText aria-hidden />
+            {t("cv")}
+          </Link>
+        </DropdownMenuItem>
         {/* Only a shortcut: /admin/users checks the role, and so does the API. */}
         {isAdmin && (
           <DropdownMenuItem asChild>
