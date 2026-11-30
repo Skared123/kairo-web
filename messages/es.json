@@ -526,7 +526,8 @@
       "link": "Ligar",
       "unlink": "Desligar a {name}",
       "new": "Nuevo contacto"
-    }
+    },
+    "analysis": "Análisis con IA"
   },
   "Criteria": {
     "back": "Vacantes",
@@ -632,5 +633,59 @@
     "save": "Guardar CV",
     "saving": "Guardando…",
     "saved": "Guardado"
+  },
+  "Analysis": {
+    "title": "Análisis con IA",
+    "intro": "Compara esta vacante con tu CV: qué requisitos cumples, cuáles te faltan y qué preparar para las entrevistas.",
+    "run": "Analizar",
+    "runAgain": "Volver a analizar",
+    "retry": "Reintentar",
+    "running": "Analizando…",
+    "wait": "Puede tardar un minuto.",
+    "sends": "Manda tu CV y la descripción a Anthropic.",
+    "blockers": {
+      "not_configured": "El análisis no está activado: falta ANTHROPIC_API_KEY en kairo-api/.env.",
+      "cv_missing": "Primero guarda tu CV.",
+      "description_missing": "Esta vacante no tiene descripción. Pégala al editar la vacante.",
+      "goToCv": "Ir a Mi CV",
+      "editJob": "Editar la vacante"
+    },
+    "failures": {
+      "not_configured": "El análisis no está activado: falta ANTHROPIC_API_KEY en kairo-api/.env.",
+      "cv_missing": "Primero guarda tu CV.",
+      "description_missing": "Esta vacante no tiene descripción.",
+      "refused": "El modelo no quiso analizar esta vacante. Revisa la descripción e intenta de nuevo.",
+      "invalid": "La respuesta del modelo no fue un análisis válido, así que no se guardó. Intenta de nuevo.",
+      "failed": "La API de Claude falló. Intenta de nuevo en un momento.",
+      "jobGone": "Esa vacante ya no existe.",
+      "unexpected": "Algo salió mal. Intenta de nuevo."
+    },
+    "changed": {
+      "cv": "Tu CV cambió desde este análisis.",
+      "description": "La descripción cambió desde este análisis.",
+      "runAgain": "Vuelve a analizar para ponerlo al día."
+    },
+    "fit": {
+      "label": "Ajuste",
+      "high": "Alto",
+      "medium": "Medio",
+      "low": "Bajo"
+    },
+    "requirements": "Requisitos",
+    "prep": "Para preparar",
+    "match": {
+      "met": "Lo cumples",
+      "partial": "En parte",
+      "missing": "Te falta"
+    },
+    "importance": {
+      "required": "Obligatorio",
+      "nice_to_have": "Deseable"
+    },
+    "meta": "Analizado el <date></date> con {model}.",
+    "writtenIn": {
+      "es": "Escrito en español.",
+      "en": "Escrito en inglés."
+    }
   }
 }

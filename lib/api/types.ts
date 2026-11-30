@@ -90,3 +90,7 @@ export type Focus = Today["focus"];
 
 /** The user's CV as text, as `GET /cv` returns it (API decision 045). `updatedAt` is null before the first save. */
 export type Cv = paths["/cv"]["get"]["responses"][200]["content"]["application/json"];
+
+/** A job's latest analysis, as `GET /jobs/{jobId}/analysis` returns it (API decisions 046 and 047). */
+export type Analysis = paths["/jobs/{jobId}/analysis"]["get"]["responses"][200]["content"]["application/json"];
+export type AnalysisRequirement = Analysis["requirements"][number];

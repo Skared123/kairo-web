@@ -526,7 +526,8 @@
       "link": "Link",
       "unlink": "Unlink {name}",
       "new": "New contact"
-    }
+    },
+    "analysis": "AI analysis"
   },
   "Criteria": {
     "back": "Jobs",
@@ -632,5 +633,59 @@
     "save": "Save CV",
     "saving": "Saving…",
     "saved": "Saved"
+  },
+  "Analysis": {
+    "title": "AI analysis",
+    "intro": "Compares this job with your CV: which requirements you meet, which you lack, and what to prepare for the interviews.",
+    "run": "Analyze",
+    "runAgain": "Analyze again",
+    "retry": "Try again",
+    "running": "Analyzing…",
+    "wait": "This can take a minute.",
+    "sends": "Sends your CV and the description to Anthropic.",
+    "blockers": {
+      "not_configured": "Analysis is off: ANTHROPIC_API_KEY is missing in kairo-api/.env.",
+      "cv_missing": "Save your CV first.",
+      "description_missing": "This job has no description. Paste it when editing the job.",
+      "goToCv": "Go to My CV",
+      "editJob": "Edit the job"
+    },
+    "failures": {
+      "not_configured": "Analysis is off: ANTHROPIC_API_KEY is missing in kairo-api/.env.",
+      "cv_missing": "Save your CV first.",
+      "description_missing": "This job has no description.",
+      "refused": "The model declined to analyze this job. Check the description and try again.",
+      "invalid": "The model's answer was not a valid analysis, so nothing was saved. Try again.",
+      "failed": "The Claude API failed. Try again in a moment.",
+      "jobGone": "That job no longer exists.",
+      "unexpected": "Something went wrong. Try again."
+    },
+    "changed": {
+      "cv": "Your CV changed since this analysis.",
+      "description": "The description changed since this analysis.",
+      "runAgain": "Analyze again to bring it up to date."
+    },
+    "fit": {
+      "label": "Fit",
+      "high": "High",
+      "medium": "Medium",
+      "low": "Low"
+    },
+    "requirements": "Requirements",
+    "prep": "To prepare",
+    "match": {
+      "met": "You meet it",
+      "partial": "Partly",
+      "missing": "You lack it"
+    },
+    "importance": {
+      "required": "Required",
+      "nice_to_have": "Nice to have"
+    },
+    "meta": "Analyzed on <date></date> with {model}.",
+    "writtenIn": {
+      "es": "Written in Spanish.",
+      "en": "Written in English."
+    }
   }
 }

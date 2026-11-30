@@ -102,6 +102,18 @@ export class Api {
     return (await res.json()).id;
   }
 
+  /** Changes one of the signed-in admin's jobs. */
+  async updateJob(id: string, fields: Record<string, unknown>): Promise<void> {
+    const res = await this.context.patch(`/jobs/${id}`, { data: fields });
+    expect(res.status()).toBe(200);
+  }
+
+  /** Runs the analysis of one of the signed-in admin's jobs, against whatever the fake Claude API answers. */
+  async runAnalysis(jobId: string, language = "es"): Promise<void> {
+    const res = await this.context.post(`/jobs/${jobId}/analysis`, { data: { language } });
+    expect(res.status()).toBe(200);
+  }
+
   /** Saves the signed-in admin's CV. */
   async saveCv(content: string): Promise<void> {
     const res = await this.context.put("/cv", { data: { content } });

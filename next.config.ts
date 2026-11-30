@@ -12,6 +12,11 @@ const nextConfig: NextConfig = {
   distDir: process.env.NEXT_DIST_DIR ?? ".next",
   cacheComponents: true,
   partialPrefetching: true,
+  experimental: {
+    // Forwarding /api/* gives up after 30 seconds by default; an AI analysis can take a minute or two, and the API
+    // allows it three (API decision 048).
+    proxyTimeout: 180_000,
+  },
   turbopack: {
     rules: {
       "*.css": {

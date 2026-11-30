@@ -1,5 +1,5 @@
 import { defineConfig, devices } from "@playwright/test";
-import { API_PORT, API_URL, WEB_PORT, WEB_URL } from "./e2e/env";
+import { API_PORT, API_URL, FAKE_ANTHROPIC_URL, WEB_PORT, WEB_URL } from "./e2e/env";
 import { testDatabaseUrl } from "./e2e/test-database";
 
 /**
@@ -28,7 +28,17 @@ export default defineConfig({
         "node ../kairo-api/node_modules/typeorm/cli.js migration:run -d ../kairo-api/dist/database/data-source.js && " +
         "node ../kairo-api/dist/main.js",
       url: `${API_URL}/auth/setup`,
-      env: { DATABASE_URL: testDatabaseUrl(), PORT: String(API_PORT), WEB_ORIGIN: WEB_URL, NODE_ENV: "test" },
+      // A fake key and the fake Claude API of e2e/fake-anthropic.ts: no test can reach Claude, even with a real key
+      // in kairo-api/.env (API decision 050).
+      env: {
+        DATABASE_URL: testDatabaseUrl(),
+        PORT: String(API_PORT),
+        WEB_ORIGIN: WEB_URL,
+        NODE_ENV: "test",
+        ANTHROPIC_API_KEY: "sk-ant-fake-key-for-tests",
+        ANTHROPIC_BASE_URL: FAKE_ANTHROPIC_URL,
+        ANTHROPIC_MODEL: "claude-opus-5-5",
+      },
       reuseExistingServer: false,
       timeout: 120_000,
     },

@@ -2,6 +2,7 @@ import { ArrowRight, ExternalLink, Pencil } from "lucide-react";
 import { getLocale, getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { Suspense, type ReactNode } from "react";
+import { JobAnalysis } from "@/components/analysis/job-analysis";
 import { ClientDate } from "@/components/client-date";
 import { CriteriaBadges } from "@/components/criteria-badges";
 import { JobContacts } from "@/components/contacts/job-contacts";
@@ -9,7 +10,10 @@ import { JobStatusBadge } from "@/components/job-status-badge";
 import { Button } from "@/components/ui/button";
 import { toJobOptions } from "@/components/tasks/job-option";
 import { Link } from "@/i18n/navigation";
+import { analysisBlocker } from "@/lib/analysis";
+import { getAiStatus, getAnalysis } from "@/lib/api/analysis";
 import { listContacts } from "@/lib/api/contacts";
+import { getCv } from "@/lib/api/cv";
 import { getJob, getJobHistory, listJobs } from "@/lib/api/jobs";
 import { listTasks } from "@/lib/api/tasks";
 import { requireUser } from "@/lib/auth";
@@ -19,7 +23,10 @@ import { DeleteJob } from "./delete-job";
 import { JobTasks } from "./job-tasks";
 import { StageSelect } from "./stage-select";
 
-/** One job: everything saved about it, its stage and history, its next follow-up, its tasks and its contacts. */
+/**
+ * One job: everything saved about it, its stage and history, its next follow-up, its tasks, its contacts and its AI
+ * analysis.
+ */
 export default function JobPage({ params }: { params: Promise<{ id: string }> }) {
   return (
     <main className="mx-auto flex w-full max-w-4xl flex-1 flex-col gap-8 p-6">
@@ -40,18 +47,26 @@ async function JobDetail({ params }: { params: Promise<{ id: string }> }) {
     notFound();
   }
   // Every job, for moving a task to another one from its edit dialog; every contact, for linking one.
-  const [history, tasks, jobs, contacts, allContacts, t, form, stages, locale] = await Promise.all([
+  const [history, tasks, jobs, contacts, allContacts, analysis, ai, cv, t, form, stages, locale] = await Promise.all([
     getJobHistory(id),
     listTasks({ jobId: id }),
     listJobs({}),
     listContacts({ jobId: id }),
     listContacts({}),
+    getAnalysis(id),
+    getAiStatus(),
+    getCv(),
     getTranslations("JobDetail"),
     getTranslations("JobForm"),
     getTranslations("JobStatus"),
     getLocale(),
   ]);
   const salary = formatSalary(job, locale);
+  const blocker = analysisBlocker({
+    configured: ai.configured,
+    hasCv: cv.content.trim() !== "",
+    hasDescription: !!job.description?.trim(),
+  });
 
   return (
     <>
@@ -108,6 +123,10 @@ async function JobDetail({ params }: { params: Promise<{ id: string }> }) {
 
           <Section id={`tasks-${job.id}`} title={t("tasks.title")}>
             <JobTasks jobId={job.id} tasks={tasks} jobs={toJobOptions(jobs)} locale={locale} />
+          </Section>
+
+          <Section id={`analysis-${job.id}`} title={t("analysis")}>
+            <JobAnalysis jobId={job.id} analysis={analysis} blocker={blocker} />
           </Section>
 
           <Section title={form("fields.description")}>
