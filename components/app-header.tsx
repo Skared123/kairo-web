@@ -7,7 +7,7 @@ import { MainNav, NavLinks } from "./main-nav";
 /** The bar on every signed-in page: the app's name, its sections, and the account menu (decision 044). */
 export function AppHeader() {
   return (
-    <header className="flex items-center gap-2 border-b px-4 py-2 sm:gap-4">
+    <header className="flex items-center gap-2 border-b px-4 py-2 sm:gap-4 print:hidden">
       <Link href="/" className="font-semibold tracking-tight">
         Kairo
       </Link>

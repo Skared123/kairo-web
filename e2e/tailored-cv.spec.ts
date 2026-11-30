@@ -302,3 +302,71 @@ test.describe("editing", () => {
     await expect(main).not.toContainText("Con tus ediciones.");
   });
 });
+
+test.describe("printing", () => {
+  test("downloads the PDF through the print dialog, named after the CV and the job", async ({ page, api }) => {
+    const job = await setUpJob(api);
+    claude.answer(OUTPUT);
+    await api.runTailoredCv(job);
+    // The real dialog cannot open in a test: record what the page looks like when it would.
+    await page.addInitScript(() => {
+      window.print = () => {
+        (window as unknown as { printedTitle: string }).printedTitle = document.title;
+        window.dispatchEvent(new Event("afterprint"));
+      };
+    });
+    await signIn(page, ADMIN.email, ADMIN.password);
+    await page.goto(`/es/jobs/${job}/cv`);
+    const title = await page.title();
+
+    await cvPage(page).getByRole("button", { name: "Descargar PDF" }).click();
+    expect(await page.evaluate(() => (window as unknown as { printedTitle: string }).printedTitle)).toBe(
+      "Ada Lovelace - CV - Initech",
+    );
+    // The title comes back once the dialog closes.
+    expect(await page.title()).toBe(title);
+  });
+
+  test("prints the CV alone, on one Letter page", async ({ page, api }) => {
+    const job = await setUpJob(api);
+    claude.answer(OUTPUT);
+    await api.runTailoredCv(job);
+    await signIn(page, ADMIN.email, ADMIN.password);
+    await page.goto(`/es/jobs/${job}/cv`);
+    const main = cvPage(page);
+    await expect(main.getByRole("article")).toBeVisible();
+
+    await page.emulateMedia({ media: "print" });
+    await expect(page.getByRole("banner")).toBeHidden();
+    await expect(main.getByRole("heading", { name: "CV a la medida", level: 1 })).toBeHidden();
+    await expect(main.getByRole("button", { name: "Descargar PDF" })).toBeHidden();
+    await expect(main.getByRole("button", { name: "Volver a generar" })).toBeHidden();
+    await expect(main.getByRole("button", { name: "Editar Experiencia" })).toBeHidden();
+    await expect(main.getByText("Revisa que todo sea cierto")).toBeHidden();
+    await expect(main.getByRole("article")).toBeVisible();
+    // On paper the margins are @page's alone: the CV keeps no padding of its own.
+    await expect(main.getByRole("article")).toHaveCSS("padding-left", "0px");
+
+    // Chromium's own PDF of the page, with the @page size and margins: one page.
+    const pdf = (await page.pdf({ preferCSSPageSize: true })).toString("latin1");
+    expect(pdf.match(/\/Type\s*\/Page(?!s)/g)).toHaveLength(1);
+    expect(pdf).toMatch(/\/MediaBox\s*\[\s*0 0 612 792\s*\]/);
+  });
+});
+
+test("leads from the job's page to its tailored CV", async ({ page, api }) => {
+  const job = await setUpJob(api);
+  await signIn(page, ADMIN.email, ADMIN.password);
+  await page.goto(`/es/jobs/${job}`);
+
+  const block = page.getByRole("main").getByRole("region", { name: "CV a la medida", exact: true });
+  await expect(block).toContainText("Una versión de tu CV para esta vacante");
+  await expect(block.getByRole("link", { name: "Crear CV a la medida" })).toHaveAttribute("href", `/es/jobs/${job}/cv`);
+
+  claude.answer(OUTPUT);
+  await api.runTailoredCv(job);
+  await page.reload();
+  await expect(block.getByText(/^Generado el .+, en inglés\.$/)).toBeVisible();
+  await block.getByRole("link", { name: "Ver CV a la medida" }).click();
+  await expect(page.getByRole("main").getByRole("heading", { name: "CV a la medida", level: 1 })).toBeVisible();
+});

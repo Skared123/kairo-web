@@ -527,7 +527,8 @@
       "unlink": "Unlink {name}",
       "new": "New contact"
     },
-    "analysis": "AI analysis"
+    "analysis": "AI analysis",
+    "tailoredCv": "Tailored CV"
   },
   "Criteria": {
     "back": "Jobs",
@@ -800,6 +801,17 @@
       "cancel": "Cancel",
       "confirm": "Generate again"
     },
-    "addSections": "Add to the CV:"
+    "addSections": "Add to the CV:",
+    "summary": {
+      "made": "Made on <date></date>, in {language}.",
+      "none": "A version of your CV for this job, in the Harvard format, ready for PDF.",
+      "edited": "With your edits.",
+      "open": "Open tailored CV",
+      "create": "Create tailored CV"
+    },
+    "pdf": {
+      "download": "Download PDF",
+      "hint": "In the dialog, choose \"Save as PDF\"."
+    }
   }
 }

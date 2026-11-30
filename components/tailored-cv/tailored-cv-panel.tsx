@@ -24,6 +24,7 @@ import { aiFailure, type AiFailure, type AnalysisBlocker } from "@/lib/analysis"
 import { browserApi } from "@/lib/api/browser";
 import type { TailoredCv } from "@/lib/api/types";
 import { cn } from "@/lib/utils";
+import { DownloadPdf } from "./download-pdf";
 import { HarvardCv } from "./harvard-cv";
 import { EditSection, type CvSection } from "./section-editor";
 
@@ -36,11 +37,14 @@ type Language = TailoredCv["language"];
  */
 export function TailoredCvPanel({
   jobId,
+  company,
   tailoredCv,
   blocker,
   suggestedLanguage,
 }: {
   jobId: string;
+  /** The job's company, for the PDF's file name. */
+  company: string;
   tailoredCv: TailoredCv | null;
   blocker: AnalysisBlocker | null;
   /** The posting's language, guessed from its description (decision 054). */
@@ -110,7 +114,7 @@ export function TailoredCvPanel({
         {failure && <FieldError>{t(`failures.${failure}`)}</FieldError>}
       </div>
 
-      {tailoredCv && <TailoredCvView jobId={jobId} tailoredCv={tailoredCv} />}
+      {tailoredCv && <TailoredCvView jobId={jobId} company={company} tailoredCv={tailoredCv} />}
 
       <AlertDialog open={confirming} onOpenChange={setConfirming}>
         <AlertDialogContent>
@@ -128,7 +132,7 @@ export function TailoredCvPanel({
   );
 }
 
-function TailoredCvView({ jobId, tailoredCv }: { jobId: string; tailoredCv: TailoredCv }) {
+function TailoredCvView({ jobId, company, tailoredCv }: { jobId: string; company: string; tailoredCv: TailoredCv }) {
   const t = useTranslations("TailoredCv");
   const locale = useLocale();
   const { content } = tailoredCv;
@@ -196,6 +200,7 @@ function TailoredCvView({ jobId, tailoredCv }: { jobId: string; tailoredCv: Tail
           {tailoredCv.language !== locale && ` ${t(`writtenIn.${tailoredCv.language}`)}`}
         </p>
       </div>
+      <DownloadPdf fileName={`${content.header.name} - CV - ${company}`} />
       <HarvardCv
         cv={tailoredCv}
         actions={{

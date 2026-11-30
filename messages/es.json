@@ -527,7 +527,8 @@
       "unlink": "Desligar a {name}",
       "new": "Nuevo contacto"
     },
-    "analysis": "Análisis con IA"
+    "analysis": "Análisis con IA",
+    "tailoredCv": "CV a la medida"
   },
   "Criteria": {
     "back": "Vacantes",
@@ -800,6 +801,17 @@
       "cancel": "Cancelar",
       "confirm": "Volver a generar"
     },
-    "addSections": "Agregar al CV:"
+    "addSections": "Agregar al CV:",
+    "summary": {
+      "made": "Generado el <date></date>, en {language}.",
+      "none": "Una versión de tu CV para esta vacante, en formato Harvard, lista para PDF.",
+      "edited": "Con tus ediciones.",
+      "open": "Ver CV a la medida",
+      "create": "Crear CV a la medida"
+    },
+    "pdf": {
+      "download": "Descargar PDF",
+      "hint": "En el diálogo, elige \"Guardar como PDF\"."
+    }
   }
 }

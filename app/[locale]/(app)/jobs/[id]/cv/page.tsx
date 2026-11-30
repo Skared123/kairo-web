@@ -53,6 +53,7 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
       </div>
       <TailoredCvPanel
         jobId={job.id}
+        company={job.company}
         tailoredCv={tailoredCv}
         blocker={blocker}
         suggestedLanguage={guessLanguage(job.description ?? "")}

@@ -19,6 +19,8 @@ export function HarvardCv({ cv, actions }: { cv: Pick<TailoredCv, "content" | "l
       className={cn(
         "mx-auto flex w-full max-w-[8.5in] flex-col gap-4 bg-white px-10 py-9",
         "font-serif text-[13px] leading-snug text-black shadow-sm ring-1 ring-black/10",
+        // On paper, the page's margins come from @page (globals.css): no frame, no padding of its own.
+        "print:max-w-none print:p-0 print:shadow-none print:ring-0",
       )}
     >
       <header className="flex flex-col items-center gap-1 text-center">
