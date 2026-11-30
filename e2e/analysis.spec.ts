@@ -176,3 +176,68 @@ test("shows an analysis in English, saying the language it was written in", asyn
   await expect(analysis).toContainText("Written in Spanish.");
   await expect(analysis.getByRole("button", { name: "Analyze again" })).toBeEnabled();
 });
+
+const WITH_GAPS = {
+  ...ANALYSIS,
+  requirements: [
+    { text: "5+ años de TypeScript", importance: "required", match: "met", evidence: "Acme", skill: "TypeScript" },
+    { text: "Kubernetes", importance: "required", match: "missing", evidence: null, skill: "Kubernetes" },
+    { text: "Liderazgo técnico", importance: "required", match: "partial", evidence: "Mentoría", skill: null },
+    { text: "GraphQL", importance: "nice_to_have", match: "partial", evidence: "Un curso", skill: "graphql" },
+  ],
+};
+
+test("turns a gap into a learning item and a topic into a task, by a click", async ({ page, api }) => {
+  await api.setupAdmin();
+  await api.saveCv(CV);
+  // GraphQL is already studied.
+  await api.createLearningItem({ title: "GraphQL in Action", kind: "book", skills: ["GraphQL"] });
+  const job = await api.createJob({ company: "Initech", title: "Senior Fullstack Engineer", description: DESCRIPTION });
+  claude.answer(WITH_GAPS);
+  await api.runAnalysis(job);
+  await signIn(page, ADMIN.email, ADMIN.password);
+  await page.goto(`/es/jobs/${job}`);
+  const analysis = section(page);
+
+  // Only gaps that name a skill get the button; a skill already studied gets a link instead.
+  await expect(analysis.getByRole("button", { name: /a Aprendizaje$/ })).toHaveCount(1);
+  await expect(analysis.getByRole("link", { name: "Ya lo estudias" })).toHaveCount(1);
+
+  await analysis.getByRole("button", { name: "Agregar Kubernetes a Aprendizaje" }).click();
+  await expect(analysis.getByRole("button", { name: /a Aprendizaje$/ })).toHaveCount(0);
+  await expect(analysis.getByRole("link", { name: "Ya lo estudias" })).toHaveCount(2);
+
+  // A topic becomes a task on the job, and says so.
+  const topic = "Desplegar una API en Kubernetes";
+  await analysis.getByRole("button", { name: `Agregar como tarea: ${topic}` }).click();
+  await expect(analysis.getByText("En tus tareas")).toBeVisible();
+  await expect(page.getByRole("main").getByRole("region", { name: "Tareas", exact: true })).toContainText(topic);
+
+  // The new item: "Estudiar Kubernetes", to start, with the skill.
+  await analysis.getByRole("link", { name: "Ya lo estudias" }).first().click();
+  await expect(page).toHaveURL(/\/es\/learning\?skillId=/);
+  const row = page.getByRole("main").getByRole("row", { name: /Estudiar Kubernetes/ });
+  await expect(row).toContainText("Otro");
+  await expect(row).toContainText("Kubernetes");
+  await expect(row.getByLabel("Estado de Estudiar Kubernetes")).toHaveText("Por empezar");
+});
+
+test("says so when turning a gap or a topic into something fails", async ({ page, api }) => {
+  await api.setupAdmin();
+  await api.saveCv(CV);
+  const job = await api.createJob({ company: "Initech", title: "Senior Fullstack Engineer", description: DESCRIPTION });
+  claude.answer(WITH_GAPS);
+  await api.runAnalysis(job);
+  await signIn(page, ADMIN.email, ADMIN.password);
+  await page.goto(`/es/jobs/${job}`);
+  const analysis = section(page);
+
+  // The API is down for these requests only.
+  await page.route(/\/api\/(learning|tasks)$/, (route) =>
+    route.request().method() === "POST" ? route.fulfill({ status: 500 }) : route.fallback(),
+  );
+  await analysis.getByRole("button", { name: "Agregar Kubernetes a Aprendizaje" }).click();
+  await analysis.getByRole("button", { name: "Agregar como tarea: Desplegar una API en Kubernetes" }).click();
+  await expect(analysis.getByText("Algo salió mal. Intenta de nuevo.")).toHaveCount(2);
+  await expect(analysis.getByRole("button", { name: "Agregar Kubernetes a Aprendizaje" })).toBeEnabled();
+});

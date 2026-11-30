@@ -2,14 +2,16 @@
 
 import { AlertTriangle, Check, CircleDashed, Loader2, Sparkles, X, type LucideIcon } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
-import { useState, useTransition } from "react";
+import { useState, useTransition, type ReactNode } from "react";
+import { GapToLearning, TopicToTask } from "@/components/analysis/analysis-actions";
 import { ClientDate } from "@/components/client-date";
 import { Button } from "@/components/ui/button";
 import { FieldError } from "@/components/ui/field";
 import { Link, useRouter } from "@/i18n/navigation";
 import { analysisFailure, sortRequirements, type AnalysisBlocker, type AnalysisFailure } from "@/lib/analysis";
+import { skillKey } from "@/lib/forms/learning-schema";
 import { browserApi } from "@/lib/api/browser";
-import type { Analysis, AnalysisRequirement } from "@/lib/api/types";
+import type { Analysis, AnalysisRequirement, Skill } from "@/lib/api/types";
 import { cn } from "@/lib/utils";
 
 const MATCH_STYLE: Record<AnalysisRequirement["match"], { icon: LucideIcon; className: string }> = {
@@ -27,16 +29,21 @@ const FIT_STYLE: Record<Analysis["fit"], string> = {
 /**
  * The AI analysis of a job (API decisions 046 to 048): what is missing to run it, the button, and the latest analysis.
  * The run waits for Claude's answer, which can take a minute; the button stays disabled until the page shows it.
- * The model's text is shown as text only (CLAUDE.md, hard rules).
+ * The model's text is shown as text only (CLAUDE.md, hard rules), and creates nothing without a click: gaps become
+ * learning items and topics become tasks, knowing the user's `skills` and the job's `taskTitles` to say what is there.
  */
 export function JobAnalysis({
   jobId,
   analysis,
   blocker,
+  skills,
+  taskTitles,
 }: {
   jobId: string;
   analysis: Analysis | null;
   blocker: AnalysisBlocker | null;
+  skills: Skill[];
+  taskTitles: string[];
 }) {
   const t = useTranslations("Analysis");
   const locale = useLocale();
@@ -79,7 +86,7 @@ export function JobAnalysis({
       </div>
       {failure && <FieldError>{t(`failures.${failure}`)}</FieldError>}
 
-      {analysis && <AnalysisView analysis={analysis} />}
+      {analysis && <AnalysisView jobId={jobId} analysis={analysis} skills={skills} taskTitles={taskTitles} />}
     </div>
   );
 }
@@ -105,9 +112,23 @@ function BlockerNotice({ blocker, jobId }: { blocker: AnalysisBlocker; jobId: st
   );
 }
 
-function AnalysisView({ analysis }: { analysis: Analysis }) {
+function AnalysisView({
+  jobId,
+  analysis,
+  skills,
+  taskTitles,
+}: {
+  jobId: string;
+  analysis: Analysis;
+  skills: Skill[];
+  taskTitles: string[];
+}) {
   const t = useTranslations("Analysis");
   const locale = useLocale();
+  // A skill the user already studies: one with items. A topic already on the job: a task with that title.
+  const studied = (skill: string) =>
+    skills.find((candidate) => candidate.itemCount > 0 && skillKey(candidate.name) === skillKey(skill)) ?? null;
+  const tasks = new Set(taskTitles.map((title) => title.trim()));
   return (
     <div className="flex flex-col gap-6">
       {(analysis.cvChanged || analysis.descriptionChanged) && (
@@ -141,7 +162,15 @@ function AnalysisView({ analysis }: { analysis: Analysis }) {
         <h3 className="text-sm font-medium">{t("requirements")}</h3>
         <ul className="divide-y rounded-lg border">
           {sortRequirements(analysis.requirements).map((requirement, index) => (
-            <RequirementLine key={`${index}-${requirement.text}`} requirement={requirement} />
+            <RequirementLine
+              key={`${index}-${requirement.text}`}
+              requirement={requirement}
+              action={
+                requirement.skill && requirement.match !== "met" ? (
+                  <GapToLearning skill={requirement.skill} existing={studied(requirement.skill)} />
+                ) : null
+              }
+            />
           ))}
         </ul>
       </div>
@@ -152,7 +181,10 @@ function AnalysisView({ analysis }: { analysis: Analysis }) {
           <ol className="flex list-decimal flex-col gap-2 pl-5 text-sm">
             {analysis.prepTopics.map((topic, index) => (
               <li key={`${index}-${topic.topic}`}>
-                <p className="font-medium">{topic.topic}</p>
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                  <p className="font-medium">{topic.topic}</p>
+                  <TopicToTask jobId={jobId} topic={topic.topic} added={tasks.has(topic.topic.trim())} />
+                </div>
                 <p className="text-muted-foreground">{topic.why}</p>
               </li>
             ))}
@@ -168,7 +200,7 @@ function AnalysisView({ analysis }: { analysis: Analysis }) {
   );
 }
 
-function RequirementLine({ requirement }: { requirement: AnalysisRequirement }) {
+function RequirementLine({ requirement, action }: { requirement: AnalysisRequirement; action: ReactNode }) {
   const t = useTranslations("Analysis");
   const { icon: Icon, className } = MATCH_STYLE[requirement.match];
   return (
@@ -181,6 +213,7 @@ function RequirementLine({ requirement }: { requirement: AnalysisRequirement }) 
           <span className="ml-1 text-xs text-muted-foreground">{t(`importance.${requirement.importance}`)}</span>
         </p>
         {requirement.evidence && <p className="text-muted-foreground">{requirement.evidence}</p>}
+        {action && <div className="pt-1">{action}</div>}
       </div>
     </li>
   );

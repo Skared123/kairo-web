@@ -686,6 +686,15 @@
     "writtenIn": {
       "es": "Escrito en español.",
       "en": "Escrito en inglés."
+    },
+    "actions": {
+      "learning": "Aprendizaje",
+      "addLearning": "Agregar {skill} a Aprendizaje",
+      "studyTitle": "Estudiar {skill}",
+      "inLearning": "Ya lo estudias",
+      "task": "Tarea",
+      "addTask": "Agregar como tarea: {topic}",
+      "inTasks": "En tus tareas"
     }
   }
 }

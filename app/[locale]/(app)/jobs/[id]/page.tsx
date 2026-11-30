@@ -15,6 +15,7 @@ import { getAiStatus, getAnalysis } from "@/lib/api/analysis";
 import { listContacts } from "@/lib/api/contacts";
 import { getCv } from "@/lib/api/cv";
 import { getJob, getJobHistory, listJobs } from "@/lib/api/jobs";
+import { listSkills } from "@/lib/api/learning";
 import { listTasks } from "@/lib/api/tasks";
 import { requireUser } from "@/lib/auth";
 import { formatDay } from "@/lib/format-day";
@@ -47,7 +48,7 @@ async function JobDetail({ params }: { params: Promise<{ id: string }> }) {
     notFound();
   }
   // Every job, for moving a task to another one from its edit dialog; every contact, for linking one.
-  const [history, tasks, jobs, contacts, allContacts, analysis, ai, cv, t, form, stages, locale] = await Promise.all([
+  const [history, tasks, jobs, contacts, allContacts, analysis, ai, cv, skills, t, form, stages, locale] = await Promise.all([
     getJobHistory(id),
     listTasks({ jobId: id }),
     listJobs({}),
@@ -56,6 +57,7 @@ async function JobDetail({ params }: { params: Promise<{ id: string }> }) {
     getAnalysis(id),
     getAiStatus(),
     getCv(),
+    listSkills(),
     getTranslations("JobDetail"),
     getTranslations("JobForm"),
     getTranslations("JobStatus"),
@@ -126,7 +128,13 @@ async function JobDetail({ params }: { params: Promise<{ id: string }> }) {
           </Section>
 
           <Section id={`analysis-${job.id}`} title={t("analysis")}>
-            <JobAnalysis jobId={job.id} analysis={analysis} blocker={blocker} />
+            <JobAnalysis
+              jobId={job.id}
+              analysis={analysis}
+              blocker={blocker}
+              skills={skills}
+              taskTitles={tasks.map((task) => task.title)}
+            />
           </Section>
 
           <Section title={form("fields.description")}>
