@@ -241,3 +241,19 @@ test("says so when turning a gap or a topic into something fails", async ({ page
   await expect(analysis.getByText("Algo salió mal. Intenta de nuevo.")).toHaveCount(2);
   await expect(analysis.getByRole("button", { name: "Agregar Kubernetes a Aprendizaje" })).toBeEnabled();
 });
+
+test("never shows the analysis of another user's job", async ({ page, api }) => {
+  await api.setupAdmin();
+  await api.saveCv(CV);
+  const job = await api.createJob({ company: "Initech", title: "Senior Fullstack Engineer", description: DESCRIPTION });
+  claude.answer(ANALYSIS);
+  await api.runAnalysis(job);
+  const temporary = await api.createAccount("Grace Hopper", "grace@example.com");
+  await api.choosePassword("grace@example.com", temporary, "abc123");
+
+  await signIn(page, "grace@example.com", "abc123");
+  await page.goto(`/es/jobs/${job}`);
+  await expect(page.getByText("404")).toBeVisible();
+  await expect(page.getByText(ANALYSIS.fitReason)).toHaveCount(0);
+  expect(claude.requests).toHaveLength(1);
+});
