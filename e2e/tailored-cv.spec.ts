@@ -49,6 +49,13 @@ const OUTPUT = {
 
 const claude = new FakeAnthropic();
 test.beforeAll(() => claude.start());
+
+/** Answers as the model writes a CV: an empty string wherever it has nothing (the API's flatter model schema). */
+const answer = (output: object, options?: Parameters<FakeAnthropic["answer"]>[1]) =>
+  claude.answer(
+    JSON.parse(JSON.stringify(output, (_key, value: unknown) => (value === null ? "" : value))),
+    options,
+  );
 test.afterAll(() => claude.stop());
 test.beforeEach(() => claude.reset());
 
@@ -62,7 +69,7 @@ async function setUpJob(api: Api, description: string | null = DESCRIPTION) {
 
 test("generates a tailored CV in the posting's language, and shows it in the Harvard layout", async ({ page, api }) => {
   const job = await setUpJob(api);
-  claude.answer(OUTPUT, { delayMs: 1500 });
+  answer(OUTPUT, { delayMs: 1500 });
   await signIn(page, ADMIN.email, ADMIN.password);
   await page.goto(`/es/jobs/${job}/cv`);
 
@@ -106,7 +113,7 @@ test("generates a tailored CV in the posting's language, and shows it in the Har
 
 test("writes it in Spanish when chosen, with Spanish headings", async ({ page, api }) => {
   const job = await setUpJob(api);
-  claude.answer(OUTPUT);
+  answer(OUTPUT);
   await signIn(page, ADMIN.email, ADMIN.password);
   await page.goto(`/es/jobs/${job}/cv`);
 
@@ -135,7 +142,7 @@ test("says what is missing before generating", async ({ page, api }) => {
 
 test("says so when generating fails, and keeps the previous CV", async ({ page, api }) => {
   const job = await setUpJob(api);
-  claude.answer(OUTPUT);
+  answer(OUTPUT);
   await api.runTailoredCv(job);
   await signIn(page, ADMIN.email, ADMIN.password);
   await page.goto(`/es/jobs/${job}/cv`);
@@ -146,14 +153,14 @@ test("says so when generating fails, and keeps the previous CV", async ({ page, 
   await expect(main).toContainText("La API de Claude falló. Intenta de nuevo en un momento.");
   await expect(main.getByRole("article")).toContainText("Ada Lovelace");
 
-  claude.answer({ content: { ...CONTENT, header: { ...CONTENT.header, name: "" } }, changes: [] });
+  answer({ content: { ...CONTENT, header: { ...CONTENT.header, name: "" } }, changes: [] });
   await main.getByRole("button", { name: "Reintentar" }).click();
   await expect(main).toContainText("no fue un CV válido, así que no se guardó");
 });
 
 test("warns when the CV or the description changed since", async ({ page, api }) => {
   const job = await setUpJob(api);
-  claude.answer(OUTPUT);
+  answer(OUTPUT);
   await api.runTailoredCv(job);
   await api.saveCv(`${CV}\n- Kubernetes homelab.`);
   await signIn(page, ADMIN.email, ADMIN.password);
@@ -164,7 +171,7 @@ test("warns when the CV or the description changed since", async ({ page, api })
 
 test("shows the tailored CV page in English", async ({ page, api }) => {
   const job = await setUpJob(api);
-  claude.answer(OUTPUT);
+  answer(OUTPUT);
   await api.runTailoredCv(job, "es");
   await signIn(page, ADMIN.email, ADMIN.password);
   await page.goto(`/en/jobs/${job}/cv`);
@@ -178,7 +185,7 @@ test("shows the tailored CV page in English", async ({ page, api }) => {
 
 test("never shows the tailored CV of another user's job", async ({ page, api }) => {
   const job = await setUpJob(api);
-  claude.answer(OUTPUT);
+  answer(OUTPUT);
   await api.runTailoredCv(job);
   const temporary = await api.createAccount("Grace Hopper", "grace@example.com");
   await api.choosePassword("grace@example.com", temporary, "abc123");
@@ -192,7 +199,7 @@ test("never shows the tailored CV of another user's job", async ({ page, api }) 
 test.describe("editing", () => {
   async function openTailored(page: Page, api: Api) {
     const job = await setUpJob(api);
-    claude.answer(OUTPUT);
+    answer(OUTPUT);
     await api.runTailoredCv(job);
     await signIn(page, ADMIN.email, ADMIN.password);
     await page.goto(`/es/jobs/${job}/cv`);
@@ -287,7 +294,7 @@ test.describe("editing", () => {
     await page.reload();
     const main = cvPage(page);
     claude.reset();
-    claude.answer({ ...OUTPUT, content: { ...CONTENT, summary: "A fresh summary." } });
+    answer({ ...OUTPUT, content: { ...CONTENT, summary: "A fresh summary." } });
 
     await main.getByRole("button", { name: "Volver a generar" }).click();
     const confirm = page.getByRole("alertdialog");
@@ -306,7 +313,7 @@ test.describe("editing", () => {
 test.describe("printing", () => {
   test("downloads the PDF through the print dialog, named after the CV and the job", async ({ page, api }) => {
     const job = await setUpJob(api);
-    claude.answer(OUTPUT);
+    answer(OUTPUT);
     await api.runTailoredCv(job);
     // The real dialog cannot open in a test: record what the page looks like when it would.
     await page.addInitScript(() => {
@@ -329,7 +336,7 @@ test.describe("printing", () => {
 
   test("prints the CV alone, on one Letter page", async ({ page, api }) => {
     const job = await setUpJob(api);
-    claude.answer(OUTPUT);
+    answer(OUTPUT);
     await api.runTailoredCv(job);
     await signIn(page, ADMIN.email, ADMIN.password);
     await page.goto(`/es/jobs/${job}/cv`);
@@ -363,7 +370,7 @@ test("leads from the job's page to its tailored CV", async ({ page, api }) => {
   await expect(block).toContainText("Una versión de tu CV para esta vacante");
   await expect(block.getByRole("link", { name: "Crear CV a la medida" })).toHaveAttribute("href", `/es/jobs/${job}/cv`);
 
-  claude.answer(OUTPUT);
+  answer(OUTPUT);
   await api.runTailoredCv(job);
   await page.reload();
   await expect(block.getByText(/^Generado el .+, en inglés\.$/)).toBeVisible();
