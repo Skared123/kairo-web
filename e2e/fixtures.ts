@@ -120,6 +120,12 @@ export class Api {
     expect(res.status()).toBe(200);
   }
 
+  /** Saves edits to the tailored CV of one of the signed-in admin's jobs. */
+  async editTailoredCv(jobId: string, content: unknown): Promise<void> {
+    const res = await this.context.patch(`/jobs/${jobId}/tailored-cv`, { data: { content } });
+    expect(res.status()).toBe(200);
+  }
+
   /** Saves the signed-in admin's CV. */
   async saveCv(content: string): Promise<void> {
     const res = await this.context.put("/cv", { data: { content } });

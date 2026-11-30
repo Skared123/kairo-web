@@ -188,3 +188,117 @@ test("never shows the tailored CV of another user's job", async ({ page, api }) 
   await expect(page.getByText("404")).toBeVisible();
   await expect(page.getByText("Ada Lovelace")).toHaveCount(0);
 });
+
+test.describe("editing", () => {
+  async function openTailored(page: Page, api: Api) {
+    const job = await setUpJob(api);
+    claude.answer(OUTPUT);
+    await api.runTailoredCv(job);
+    await signIn(page, ADMIN.email, ADMIN.password);
+    await page.goto(`/es/jobs/${job}/cv`);
+    return job;
+  }
+
+  test("edits one section, keeping the rest, and marks the CV as edited", async ({ page, api }) => {
+    await openTailored(page, api);
+    const main = cvPage(page);
+    await main.getByRole("button", { name: "Editar Resumen" }).click();
+
+    const dialog = page.getByRole("dialog", { name: "Resumen" });
+    await expect(dialog.getByLabel("Resumen", { exact: true })).toHaveValue(CONTENT.summary);
+    await dialog.getByLabel("Resumen", { exact: true }).fill("Engineer who ships APIs with NestJS.");
+    await dialog.getByRole("button", { name: "Guardar" }).click();
+    await expect(dialog).toBeHidden();
+
+    const cv = main.getByRole("article");
+    await expect(cv).toContainText("Engineer who ships APIs with NestJS.");
+    await expect(cv).toContainText("Led the move to a monorepo.");
+    await expect(main).toContainText("Con tus ediciones.");
+  });
+
+  test("edits jobs and their bullets, and adds and removes entries", async ({ page, api }) => {
+    await openTailored(page, api);
+    const main = cvPage(page);
+    const cv = main.getByRole("article");
+
+    await main.getByRole("button", { name: "Editar Experiencia" }).click();
+    const dialog = page.getByRole("dialog", { name: "Experiencia" });
+    await dialog.getByLabel("Viñetas").first().fill("Built APIs with NestJS.\n\nWrote the integration tests.");
+    await dialog.getByRole("button", { name: "Agregar empleo" }).click();
+    await dialog.getByLabel("Empresa").nth(1).fill("Globex");
+    await dialog.getByLabel("Puesto").nth(1).fill("Backend Engineer");
+    await dialog.getByLabel("Desde").nth(1).fill("2020");
+    await dialog.getByLabel("Hasta").nth(1).fill("2022");
+    await dialog.getByRole("button", { name: "Guardar" }).click();
+    await expect(dialog).toBeHidden();
+    await expect(cv).toContainText("Wrote the integration tests.");
+    await expect(cv).not.toContainText("Led the move to a monorepo.");
+    await expect(cv).toContainText("Backend Engineer2020 – 2022");
+
+    // Removing the only project takes the section away, and it can be added back.
+    await main.getByRole("button", { name: "Editar Proyectos" }).click();
+    const projects = page.getByRole("dialog", { name: "Proyectos" });
+    await projects.getByRole("button", { name: "Quitar Job tracker CLI" }).click();
+    await projects.getByRole("button", { name: "Guardar" }).click();
+    await expect(projects).toBeHidden();
+    await expect(cv.getByRole("heading", { name: "Projects" })).toHaveCount(0);
+    await expect(main.getByRole("button", { name: "Agregar Proyectos" })).toBeVisible();
+  });
+
+  test("refuses edits outside the limits, and Cancel changes nothing", async ({ page, api }) => {
+    await openTailored(page, api);
+    const main = cvPage(page);
+
+    await main.getByRole("button", { name: "Editar Encabezado" }).click();
+    const header = page.getByRole("dialog", { name: "Encabezado" });
+    await header.getByLabel("Dirección").fill("javascript:alert(1)");
+    await header.getByRole("button", { name: "Guardar" }).click();
+    await expect(header.getByText("Escribe un enlace que empiece con http:// o https://.")).toBeVisible();
+    await header.getByRole("button", { name: "Cancelar" }).click();
+    await expect(header).toBeHidden();
+
+    await main.getByRole("button", { name: "Editar Experiencia" }).click();
+    const experience = page.getByRole("dialog", { name: "Experiencia" });
+    await experience.getByLabel("Viñetas").fill(Array.from({ length: 9 }, (_, i) => `Bullet ${i + 1}.`).join("\n"));
+    await experience.getByRole("button", { name: "Guardar" }).click();
+    await expect(experience.getByText("Máximo 8.", { exact: true })).toBeVisible();
+    await experience.getByRole("button", { name: "Cancelar" }).click();
+
+    await expect(main.getByRole("article").getByRole("link", { name: "github.com/example" })).toBeVisible();
+    await expect(main).not.toContainText("Con tus ediciones.");
+  });
+
+  test("says so when saving an edit fails, and keeps the form open", async ({ page, api }) => {
+    await openTailored(page, api);
+    await page.route("**/api/jobs/*/tailored-cv", (route) =>
+      route.request().method() === "PATCH" ? route.fulfill({ status: 500 }) : route.fallback(),
+    );
+    await cvPage(page).getByRole("button", { name: "Editar Resumen" }).click();
+    const dialog = page.getByRole("dialog", { name: "Resumen" });
+    await dialog.getByLabel("Resumen", { exact: true }).fill("A new summary.");
+    await dialog.getByRole("button", { name: "Guardar" }).click();
+    await expect(dialog.getByText("Algo salió mal. Intenta de nuevo.")).toBeVisible();
+    await expect(dialog.getByLabel("Resumen", { exact: true })).toHaveValue("A new summary.");
+  });
+
+  test("asks before generating again over an edited CV", async ({ page, api }) => {
+    const job = await openTailored(page, api);
+    await api.editTailoredCv(job, { ...CONTENT, summary: "My own summary." });
+    await page.reload();
+    const main = cvPage(page);
+    claude.reset();
+    claude.answer({ ...OUTPUT, content: { ...CONTENT, summary: "A fresh summary." } });
+
+    await main.getByRole("button", { name: "Volver a generar" }).click();
+    const confirm = page.getByRole("alertdialog");
+    await expect(confirm).toContainText("Al generarlo de nuevo se pierden.");
+    await confirm.getByRole("button", { name: "Cancelar" }).click();
+    expect(claude.requests).toHaveLength(0);
+    await expect(main.getByRole("article")).toContainText("My own summary.");
+
+    await main.getByRole("button", { name: "Volver a generar" }).click();
+    await page.getByRole("alertdialog").getByRole("button", { name: "Volver a generar" }).click();
+    await expect(main.getByRole("article")).toContainText("A fresh summary.");
+    await expect(main).not.toContainText("Con tus ediciones.");
+  });
+});

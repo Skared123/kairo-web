@@ -735,6 +735,71 @@
     "writtenIn": {
       "es": "Escrito en español.",
       "en": "Escrito en inglés."
-    }
+    },
+    "sections": {
+      "header": "Encabezado",
+      "summary": "Resumen",
+      "experience": "Experiencia",
+      "projects": "Proyectos",
+      "education": "Educación",
+      "skills": "Habilidades"
+    },
+    "edit": {
+      "edit": "Editar",
+      "editSection": "Editar {section}",
+      "addSection": "Agregar {section}",
+      "title": "{section}",
+      "save": "Guardar",
+      "saving": "Guardando…",
+      "cancel": "Cancelar",
+      "remove": "Quitar {entry}",
+      "removeShort": "Quitar",
+      "newEntry": "Nueva entrada",
+      "link": "Link {number}",
+      "addLink": "Agregar link",
+      "addJob": "Agregar empleo",
+      "addProject": "Agregar proyecto",
+      "addSchool": "Agregar estudios",
+      "addGroup": "Agregar grupo",
+      "fields": {
+        "name": "Nombre",
+        "headline": "Presentación",
+        "location": "Lugar",
+        "email": "Correo",
+        "phone": "Teléfono",
+        "linkLabel": "Nombre del link",
+        "url": "Dirección",
+        "summary": "Resumen",
+        "organization": "Empresa",
+        "role": "Puesto",
+        "start": "Desde",
+        "end": "Hasta",
+        "bullets": "Viñetas",
+        "projectName": "Proyecto",
+        "description": "Descripción",
+        "institution": "Institución",
+        "degree": "Título",
+        "details": "Detalles",
+        "groupLabel": "Grupo",
+        "items": "Elementos"
+      },
+      "hints": {
+        "summary": "Dos o tres líneas. Déjalo vacío para quitar el resumen.",
+        "bullets": "Una por línea, máximo {max}.",
+        "items": "Separados por comas, por ejemplo: TypeScript, Go",
+        "present": "Vacío si sigue"
+      },
+      "validation": {
+        "tooManyLines": "Máximo {max}.",
+        "tooLongLine": "Cada una de máximo {max} caracteres."
+      }
+    },
+    "regenerate": {
+      "title": "¿Volver a generar el CV?",
+      "description": "Este CV tiene tus ediciones. Al generarlo de nuevo se pierden.",
+      "cancel": "Cancelar",
+      "confirm": "Volver a generar"
+    },
+    "addSections": "Agregar al CV:"
   }
 }

@@ -4,6 +4,16 @@ import { AlertTriangle, ChevronRight, Loader2, ShieldAlert, Sparkles } from "luc
 import { useLocale, useTranslations } from "next-intl";
 import { useId, useState, useTransition } from "react";
 import { BlockerNotice } from "@/components/analysis/blocker-notice";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { ClientDate } from "@/components/client-date";
 import { Button } from "@/components/ui/button";
 import { FieldError } from "@/components/ui/field";
@@ -15,6 +25,7 @@ import { browserApi } from "@/lib/api/browser";
 import type { TailoredCv } from "@/lib/api/types";
 import { cn } from "@/lib/utils";
 import { HarvardCv } from "./harvard-cv";
+import { EditSection, type CvSection } from "./section-editor";
 
 type Language = TailoredCv["language"];
 
@@ -41,6 +52,7 @@ export function TailoredCvPanel({
   const [language, setLanguage] = useState<Language>(tailoredCv?.language ?? suggestedLanguage);
   const [pending, startTransition] = useTransition();
   const [failure, setFailure] = useState<AiFailure | null>(null);
+  const [confirming, setConfirming] = useState(false);
 
   function generate() {
     setFailure(null);
@@ -84,7 +96,12 @@ export function TailoredCvPanel({
               </SelectContent>
             </Select>
           </div>
-          <Button onClick={generate} disabled={pending || !!blocker} variant={tailoredCv ? "outline" : "default"}>
+          <Button
+            // An edited CV asks first: generating again loses the edits (decision 052).
+            onClick={() => (tailoredCv?.edited ? setConfirming(true) : generate())}
+            disabled={pending || !!blocker}
+            variant={tailoredCv ? "outline" : "default"}
+          >
             {pending ? <Loader2 className="animate-spin" aria-hidden /> : <Sparkles aria-hidden />}
             {label}
           </Button>
@@ -93,14 +110,37 @@ export function TailoredCvPanel({
         {failure && <FieldError>{t(`failures.${failure}`)}</FieldError>}
       </div>
 
-      {tailoredCv && <TailoredCvView tailoredCv={tailoredCv} />}
+      {tailoredCv && <TailoredCvView jobId={jobId} tailoredCv={tailoredCv} />}
+
+      <AlertDialog open={confirming} onOpenChange={setConfirming}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>{t("regenerate.title")}</AlertDialogTitle>
+            <AlertDialogDescription>{t("regenerate.description")}</AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>{t("regenerate.cancel")}</AlertDialogCancel>
+            <AlertDialogAction onClick={generate}>{t("regenerate.confirm")}</AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }
 
-function TailoredCvView({ tailoredCv }: { tailoredCv: TailoredCv }) {
+function TailoredCvView({ jobId, tailoredCv }: { jobId: string; tailoredCv: TailoredCv }) {
   const t = useTranslations("TailoredCv");
   const locale = useLocale();
+  const { content } = tailoredCv;
+  const edit = (section: CvSection) => <EditSection jobId={jobId} content={content} section={section} />;
+  // The sections the CV does not have yet, which can be added (decision 052).
+  const missing: CvSection[] = [
+    ...(content.summary ? [] : (["summary"] as const)),
+    ...(content.experience.length > 0 ? [] : (["experience"] as const)),
+    ...(content.projects.length > 0 ? [] : (["projects"] as const)),
+    ...(content.education.length > 0 ? [] : (["education"] as const)),
+    ...(content.skills.length > 0 ? [] : (["skills"] as const)),
+  ];
   return (
     <>
       <div className="flex flex-col gap-3 print:hidden">
@@ -156,7 +196,25 @@ function TailoredCvView({ tailoredCv }: { tailoredCv: TailoredCv }) {
           {tailoredCv.language !== locale && ` ${t(`writtenIn.${tailoredCv.language}`)}`}
         </p>
       </div>
-      <HarvardCv cv={tailoredCv} />
+      <HarvardCv
+        cv={tailoredCv}
+        actions={{
+          header: edit("header"),
+          summary: edit("summary"),
+          experience: edit("experience"),
+          projects: edit("projects"),
+          education: edit("education"),
+          skills: edit("skills"),
+        }}
+      />
+      {missing.length > 0 && (
+        <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground print:hidden">
+          {t("addSections")}
+          {missing.map((section) => (
+            <EditSection key={section} jobId={jobId} content={content} section={section} adding />
+          ))}
+        </div>
+      )}
     </>
   );
 }

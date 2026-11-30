@@ -735,6 +735,71 @@
     "writtenIn": {
       "es": "Written in Spanish.",
       "en": "Written in English."
-    }
+    },
+    "sections": {
+      "header": "Header",
+      "summary": "Summary",
+      "experience": "Experience",
+      "projects": "Projects",
+      "education": "Education",
+      "skills": "Skills"
+    },
+    "edit": {
+      "edit": "Edit",
+      "editSection": "Edit {section}",
+      "addSection": "Add {section}",
+      "title": "{section}",
+      "save": "Save",
+      "saving": "Saving…",
+      "cancel": "Cancel",
+      "remove": "Remove {entry}",
+      "removeShort": "Remove",
+      "newEntry": "New entry",
+      "link": "Link {number}",
+      "addLink": "Add link",
+      "addJob": "Add job",
+      "addProject": "Add project",
+      "addSchool": "Add education",
+      "addGroup": "Add group",
+      "fields": {
+        "name": "Name",
+        "headline": "Headline",
+        "location": "Location",
+        "email": "Email",
+        "phone": "Phone",
+        "linkLabel": "Link name",
+        "url": "Address",
+        "summary": "Summary",
+        "organization": "Company",
+        "role": "Role",
+        "start": "From",
+        "end": "To",
+        "bullets": "Bullets",
+        "projectName": "Project",
+        "description": "Description",
+        "institution": "Institution",
+        "degree": "Degree",
+        "details": "Details",
+        "groupLabel": "Group",
+        "items": "Items"
+      },
+      "hints": {
+        "summary": "Two or three lines. Leave it empty to remove the summary.",
+        "bullets": "One per line, at most {max}.",
+        "items": "Separated by commas, such as: TypeScript, Go",
+        "present": "Empty if current"
+      },
+      "validation": {
+        "tooManyLines": "At most {max}.",
+        "tooLongLine": "Each one up to {max} characters."
+      }
+    },
+    "regenerate": {
+      "title": "Generate the CV again?",
+      "description": "This CV has your edits. Generating it again loses them.",
+      "cancel": "Cancel",
+      "confirm": "Generate again"
+    },
+    "addSections": "Add to the CV:"
   }
 }
