@@ -27,7 +27,7 @@ test("opens a job from the list and shows everything saved about it", async ({ p
   await expect(main.getByText("Requirements: TypeScript, NestJS, React.")).toBeVisible();
   await expect(main.getByText("Remoto")).toBeVisible();
   await expect(main.getByText(/4[\s.,]?000/)).toBeVisible();
-  await expect(main.getByText("1 dic 2026")).toBeVisible();
+  await expect(main.getByText("1 dic 2026", { exact: true })).toBeVisible();
   await expect(main.getByText("Escribirle a la reclutadora")).toBeVisible();
   await expect(main.getByRole("link", { name: "Ver publicación" })).toHaveAttribute("href", POSTING.url);
   await expect(main.getByText("Guardada en Por revisar")).toBeVisible();
