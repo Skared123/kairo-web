@@ -6,6 +6,9 @@ export type CurrentUser = paths["/auth/me"]["get"]["responses"][200]["content"][
 /** An account as the admin sees it, as `GET /admin/users` returns it. */
 export type Account = paths["/admin/users"]["get"]["responses"][200]["content"]["application/json"][number];
 
+/** A password reset by the admin or a change by the user, as `GET /account/activity` returns it (API decision 055). */
+export type AccountEvent = paths["/account/activity"]["get"]["responses"][200]["content"]["application/json"][number];
+
 /** A job as `GET /jobs` returns it, with how it compares with the user's criteria. */
 export type Job = paths["/jobs"]["get"]["responses"][200]["content"]["application/json"][number];
 export type JobStatus = Job["status"];

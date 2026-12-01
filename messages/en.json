@@ -11,7 +11,8 @@
     "contacts": "Contacts",
     "learning": "Learning",
     "nav": "Sections",
-    "cv": "My CV"
+    "cv": "My CV",
+    "activity": "Account activity"
   },
   "Preferences": {
     "darkTheme": "Dark theme",
@@ -812,6 +813,23 @@
     "pdf": {
       "download": "Download PDF",
       "hint": "In the dialog, choose \"Save as PDF\"."
+    }
+  },
+  "AccountActivity": {
+    "title": "Account activity",
+    "description": "Every time the admin resets your password or you change it, it is recorded here. No one can delete it from Kairo.",
+    "hint": "See a reset you did not ask for? Talk to the admin and <link>change your password</link>.",
+    "empty": "No activity yet.",
+    "new": "New",
+    "types": {
+      "password_reset": "The admin reset your password",
+      "password_changed": "You changed your password"
+    },
+    "notice": {
+      "message": "{count, plural, one {The admin reset your password on <date></date>.} other {The admin reset your password # times; the last time on <date></date>.}}",
+      "hint": "If you did not ask for it, talk to the admin and change your password.",
+      "gotIt": "Got it",
+      "seeActivity": "See the activity"
     }
   }
 }

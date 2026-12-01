@@ -52,6 +52,16 @@ export class Api {
     await user.dispose();
   }
 
+  /** Resets an account's password as the admin, as a forgotten password would, and returns the temporary one. */
+  async resetPassword(email: string): Promise<string> {
+    const accounts = (await (await this.context.get("/admin/users")).json()) as { id: string; email: string }[];
+    const account = accounts.find((candidate) => candidate.email === email);
+    expect(account).toBeDefined();
+    const res = await this.context.post(`/admin/users/${account!.id}/password`);
+    expect(res.status()).toBe(200);
+    return (await res.json()).temporaryPassword;
+  }
+
   /** Creates a job for the signed-in admin and returns its id. */
   async createJob(fields: Record<string, unknown>): Promise<string> {
     const res = await this.context.post("/jobs", { data: fields });

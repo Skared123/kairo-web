@@ -11,7 +11,8 @@
     "contacts": "Contactos",
     "learning": "Aprendizaje",
     "nav": "Secciones",
-    "cv": "Mi CV"
+    "cv": "Mi CV",
+    "activity": "Actividad de la cuenta"
   },
   "Preferences": {
     "darkTheme": "Tema oscuro",
@@ -812,6 +813,23 @@
     "pdf": {
       "download": "Descargar PDF",
       "hint": "En el diálogo, elige \"Guardar como PDF\"."
+    }
+  },
+  "AccountActivity": {
+    "title": "Actividad de la cuenta",
+    "description": "Cada vez que el administrador restablece tu contraseña o tú la cambias, queda aquí. Nadie lo puede borrar desde Kairo.",
+    "hint": "¿Ves un restablecimiento que no pediste? Habla con el administrador y <link>cambia tu contraseña</link>.",
+    "empty": "Todavía no hay actividad.",
+    "new": "Nuevo",
+    "types": {
+      "password_reset": "El administrador restableció tu contraseña",
+      "password_changed": "Cambiaste tu contraseña"
+    },
+    "notice": {
+      "message": "{count, plural, one {El administrador restableció tu contraseña el <date></date>.} other {El administrador restableció tu contraseña # veces; la última, el <date></date>.}}",
+      "hint": "Si no lo pediste tú, habla con el administrador y cambia tu contraseña.",
+      "gotIt": "Entendido",
+      "seeActivity": "Ver la actividad"
     }
   }
 }

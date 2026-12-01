@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronDown, CircleUser, FileText, KeyRound, LogOut, Moon, Users } from "lucide-react";
+import { ChevronDown, CircleUser, FileText, History, KeyRound, LogOut, Moon, Users } from "lucide-react";
 import { hasLocale, useLocale, useTranslations } from "next-intl";
 import { useTheme } from "next-themes";
 import { useSyncExternalStore } from "react";
@@ -23,8 +23,8 @@ import { browserApi } from "@/lib/api/browser";
 const subscribe = () => () => {};
 
 /**
- * The menu under the user's name (decision 044): who is signed in, their CV, admin and password, the language, the
- * theme and sign-out. It reads the path to change the language, so it goes behind <Suspense>.
+ * The menu under the user's name (decision 044): who is signed in, their CV, admin, password and account activity,
+ * the language, the theme and sign-out. It reads the path to change the language, so it goes behind <Suspense>.
  */
 export function AccountMenu({ name, email, isAdmin }: { name: string; email: string; isAdmin: boolean }) {
   const t = useTranslations("AppHeader");
@@ -81,6 +81,12 @@ export function AccountMenu({ name, email, isAdmin }: { name: string; email: str
           <Link href="/password">
             <KeyRound aria-hidden />
             {t("password")}
+          </Link>
+        </DropdownMenuItem>
+        <DropdownMenuItem asChild>
+          <Link href="/account/activity">
+            <History aria-hidden />
+            {t("activity")}
           </Link>
         </DropdownMenuItem>
         <DropdownMenuSeparator />
