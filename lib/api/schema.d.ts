@@ -601,6 +601,7 @@ export interface operations {
                         /** @enum {string} */
                         role: "admin" | "user";
                         mustChangePassword: boolean;
+                        isDemo: boolean;
                     };
                 };
             };
@@ -647,6 +648,7 @@ export interface operations {
                         /** @enum {string} */
                         role: "admin" | "user";
                         mustChangePassword: boolean;
+                        isDemo: boolean;
                     };
                 };
             };
@@ -696,6 +698,7 @@ export interface operations {
                         /** @enum {string} */
                         role: "admin" | "user";
                         mustChangePassword: boolean;
+                        isDemo: boolean;
                     };
                 };
             };
@@ -748,6 +751,7 @@ export interface operations {
                         /** @enum {string} */
                         role: "admin" | "user";
                         mustChangePassword: boolean;
+                        isDemo: boolean;
                     };
                 };
             };

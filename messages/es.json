@@ -12,7 +12,9 @@
     "learning": "Aprendizaje",
     "nav": "Secciones",
     "cv": "Mi CV",
-    "activity": "Actividad de la cuenta"
+    "activity": "Actividad de la cuenta",
+    "demo": "Demo",
+    "demoHint": "Cuenta de demostración: todos sus datos son ficticios."
   },
   "Preferences": {
     "darkTheme": "Tema oscuro",

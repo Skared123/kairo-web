@@ -1,6 +1,7 @@
 import { test as base, expect, request, type APIRequestContext, type Page } from "@playwright/test";
+import { execFileSync } from "node:child_process";
 import { Client } from "pg";
-import { API_URL } from "./env";
+import { API_URL, FAKE_ANTHROPIC_URL, WEB_URL } from "./env";
 import { resetDatabase, testDatabaseUrl } from "./test-database";
 
 export { expect };
@@ -207,6 +208,30 @@ export class Api {
   dispose(): Promise<void> {
     return this.context.dispose();
   }
+}
+
+/**
+ * Runs the API's real `pnpm seed:demo` (API decision 056) against kairo_test, from the build the API server already
+ * made, and returns the demo account's credentials.
+ */
+export function seedDemo(): { email: string; password: string } {
+  const output = execFileSync("node", ["../kairo-api/dist/database/seed-demo.js"], {
+    encoding: "utf8",
+    env: {
+      ...process.env,
+      DATABASE_URL: testDatabaseUrl(),
+      WEB_ORIGIN: WEB_URL,
+      NODE_ENV: "test",
+      ANTHROPIC_API_KEY: "sk-ant-fake-key-for-tests",
+      ANTHROPIC_BASE_URL: FAKE_ANTHROPIC_URL,
+    },
+  });
+  const email = /Email:\s+(\S+)/.exec(output)?.[1];
+  const password = /Temporary password:\s+(\S+)/.exec(output)?.[1];
+  if (!email || !password) {
+    throw new Error(`Unexpected output from seed:demo:\n${output}`);
+  }
+  return { email, password };
 }
 
 /** Makes an account's temporary password past its 72 hours (API decision 026), standing in for the clock. */
