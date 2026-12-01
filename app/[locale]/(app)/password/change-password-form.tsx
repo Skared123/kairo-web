@@ -1,13 +1,13 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { TextField } from "@/components/text-field";
 import { Button } from "@/components/ui/button";
 import { FieldError, FieldGroup } from "@/components/ui/field";
-import { useRouter } from "@/i18n/navigation";
+import { getPathname, useRouter } from "@/i18n/navigation";
 import { browserApi } from "@/lib/api/browser";
 import { changePasswordSchema, type ChangePasswordValues } from "@/lib/forms/auth-schemas";
 import { useValidationMessages } from "@/lib/forms/use-validation-messages";
@@ -18,6 +18,7 @@ export function ChangePasswordForm() {
   const validation = useTranslations("Validation");
   const messages = useValidationMessages();
   const router = useRouter();
+  const locale = useLocale();
   const [formError, setFormError] = useState<string | null>(null);
 
   const form = useForm<ChangePasswordValues>({
@@ -30,9 +31,10 @@ export function ChangePasswordForm() {
     try {
       const { response } = await browserApi.POST("/auth/password", { body: { currentPassword, newPassword } });
       if (response.ok) {
-        // The API rotated this session (new cookie) and ended the others; the forced change, if any, is over.
-        router.push("/");
-        router.refresh();
+        // The API rotated this session (new cookie) and ended the others; the forced change, if any, is over. A full
+        // load, not router.push: while the change was pending, the browser cached Today as a redirect to /password,
+        // and router.refresh() only clears the current route. Nothing cached for the old session is kept.
+        window.location.assign(getPathname({ href: "/", locale }));
         return;
       }
       if (response.status === 400) {

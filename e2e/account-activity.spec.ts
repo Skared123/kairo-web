@@ -7,9 +7,6 @@ const GRACE = { name: "Grace Hopper", email: "grace@example.com", password: "a l
 async function signInAndChange(page: Page, temporary: string, newPassword: string): Promise<void> {
   await signIn(page, GRACE.email, temporary);
   await expect(page).toHaveURL(/\/es\/password$/);
-  // A full load, as password.spec.ts does: reached through the redirect after sign-in, the forced change leaves the
-  // browser on /password (a known bug, to fix on its own).
-  await page.goto("/es/password");
   await page.getByLabel("Contraseña actual").fill(temporary);
   await page.getByLabel("Nueva contraseña", { exact: true }).fill(newPassword);
   await page.getByLabel("Confirma la nueva contraseña").fill(newPassword);

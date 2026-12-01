@@ -25,6 +25,24 @@ test("an account with a temporary password must change it first", async ({ page,
   await expect(page.getByText(`Hola, ${GRACE.name}.`)).toBeVisible();
 });
 
+test("lands on Today after the forced change, however /password was reached", async ({ page, api }) => {
+  await api.setupAdmin();
+  const temporary = await api.createAccount(GRACE.name, GRACE.email);
+
+  // Sign-in sends the browser to Today, which redirects to /password; Today in the header does it again.
+  await signIn(page, GRACE.email, temporary);
+  await expect(page).toHaveURL(/\/es\/password$/);
+  await page.getByRole("banner").getByRole("link", { name: "Hoy" }).click();
+  await expect(page).toHaveURL(/\/es\/password$/);
+
+  await page.getByLabel("Contraseña actual").fill(temporary);
+  await page.getByLabel("Nueva contraseña", { exact: true }).fill("abc123");
+  await page.getByLabel("Confirma la nueva contraseña").fill("abc123");
+  await page.getByRole("button", { name: "Cambiar contraseña" }).click();
+  await expect(page).toHaveURL(/\/es$/);
+  await expect(page.getByText(`Hola, ${GRACE.name}.`)).toBeVisible();
+});
+
 test("explains an expired temporary password", async ({ page, api }) => {
   await api.setupAdmin();
   const temporary = await api.createAccount(GRACE.name, GRACE.email);
