@@ -3,12 +3,12 @@
 The web app of Kairo, a job search companion: track applications, get prepared, and act on the right opportunity in
 time. It talks to [`kairo-api`](https://github.com/Skared123/kairo-api), which holds the product docs and every rule.
 
-> **Status:** v0.6 AI analysis. Accounts; the jobs table, capture and edit forms, the job detail with its stages,
-> history, tasks, contacts and AI analysis, and the criteria screen; the contacts list, forms and detail, with their
-> jobs and conversations; the learning list with its status tabs, skill filter and study focus, the item forms and the
-> skills screen; the My CV screen; and Today, the home page, with the study focus and the tasks and follow-ups of jobs
-> and contacts by the browser's day. In Spanish and English. The product idea and roadmap are in
-> `kairo-api/docs/IDEA.md`.
+> **Status:** v0.7 Tailored CV. Accounts; the jobs table, capture and edit forms, the job detail with its stages,
+> history, tasks, contacts and AI analysis, and the criteria screen; each job's tailored CV in the Harvard format,
+> editable by sections and saved as a PDF; the contacts list, forms and detail, with their jobs and conversations; the
+> learning list with its status tabs, skill filter and study focus, the item forms and the skills screen; the My CV
+> screen; and Today, the home page, with the study focus and the tasks and follow-ups of jobs and contacts by the
+> browser's day. In Spanish and English. The product idea and roadmap are in `kairo-api/docs/IDEA.md`.
 
 ## Stack
 
@@ -48,6 +48,8 @@ admin account; after that, the admin creates every other account from **Admin**.
 - **Languages.** Spanish by default, English with the switch at the top. The choice is remembered.
 - **Theme.** Follows the system until you flip the dark theme switch.
 - **Install it.** In Safari, **File → Add to Dock** opens Kairo in its own window.
+- **A tailored CV as a PDF.** **Download PDF** opens the print dialog: choose **Save as PDF**. The page prints the CV
+  alone on a US Letter page; if the browser adds the address or the date, turn off its headers and footers there.
 
 ## Scripts
 
@@ -91,7 +93,7 @@ After a failure, `pnpm exec playwright show-report` opens the report with a trac
 app/[locale]/
   (auth)/      first-run setup and sign-in
   (app)/       pages that need a session: Today (the home page), jobs, contacts, learning, skills, criteria,
-               cv, password, admin/users
+               cv, jobs/[id]/cv (the tailored CV), password, admin/users
 components/    shared components; components/ui holds the shadcn/ui ones
 i18n/          languages, navigation helpers and message loading
 messages/      every UI string, in es.json and en.json
