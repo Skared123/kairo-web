@@ -12,6 +12,17 @@ export function HarvardCv({ cv, actions }: { cv: Pick<TailoredCv, "content" | "l
   const { header, summary, experience, projects, education, skills } = cv.content;
   const labels = HARVARD_LABELS[cv.language];
   const contact = [header.location, header.email, header.phone].filter((part): part is string => !!part);
+  const contactLine: { key: string; node: ReactNode }[] = [
+    ...contact.map((part) => ({ key: part, node: part })),
+    ...header.links.map((link) => ({
+      key: link.url,
+      node: (
+        <a href={link.url} target="_blank" rel="noreferrer" className="underline-offset-2 hover:underline">
+          {displayUrl(link.url)}
+        </a>
+      ),
+    })),
+  ];
 
   return (
     <article
@@ -26,19 +37,12 @@ export function HarvardCv({ cv, actions }: { cv: Pick<TailoredCv, "content" | "l
       <header className="flex flex-col items-center gap-1 text-center">
         <h2 className="text-2xl font-bold tracking-wide">{header.name}</h2>
         {header.headline && <p className="text-sm">{header.headline}</p>}
-        {(contact.length > 0 || header.links.length > 0) && (
+        {contactLine.length > 0 && (
           <p className="flex flex-wrap justify-center gap-x-2">
-            {contact.map((part, index) => (
-              <Separated key={part} first={index === 0}>
-                {part}
-              </Separated>
-            ))}
-            {header.links.map((link, index) => (
-              <Separated key={link.url} first={contact.length === 0 && index === 0}>
-                <a href={link.url} target="_blank" rel="noreferrer" className="underline-offset-2 hover:underline">
-                  {displayUrl(link.url)}
-                </a>
-              </Separated>
+            {contactLine.map(({ key, node }, index) => (
+              <ContactPart key={key} last={index === contactLine.length - 1}>
+                {node}
+              </ContactPart>
             ))}
           </p>
         )}
@@ -169,12 +173,15 @@ function Bullets({ items }: { items: string[] }) {
   );
 }
 
-/** One part of the contact line, with a dot before every part but the first. */
-function Separated({ first, children }: { first: boolean; children: ReactNode }) {
+/**
+ * One part of the contact line, with a dot after every part but the last. The dot belongs to the part before it,
+ * held to its last word by a no-break space, so a wrapped line starts with the next part, never with a dot.
+ */
+function ContactPart({ last, children }: { last: boolean; children: ReactNode }) {
   return (
     <span>
-      {!first && <span aria-hidden>· </span>}
       {children}
+      {!last && <span aria-hidden>{"\u00a0·"}</span>}
     </span>
   );
 }

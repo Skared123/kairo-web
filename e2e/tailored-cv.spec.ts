@@ -84,7 +84,7 @@ test("generates a tailored CV in the posting's language, and shows it in the Har
   await expect(main).toContainText("Revisa que todo sea cierto antes de enviarlo.");
   const cv = main.getByRole("article");
   await expect(cv.getByRole("heading", { name: "Ada Lovelace" })).toBeVisible();
-  await expect(cv).toContainText("Guadalajara, Mexico· ada@example.com· github.com/example");
+  await expect(cv).toContainText("Guadalajara, Mexico ·ada@example.com ·github.com/example");
   await expect(cv.getByRole("link", { name: "github.com/example" })).toHaveAttribute(
     "href",
     "https://github.com/example",
@@ -332,6 +332,50 @@ test.describe("printing", () => {
     );
     // The title comes back once the dialog closes.
     expect(await page.title()).toBe(title);
+  });
+
+  test("wraps the contact line between parts, never before a dot", async ({ page, api }) => {
+    const job = await setUpJob(api);
+    const header = {
+      ...CONTENT.header,
+      phone: "+52 33 0000 0000",
+      links: [
+        { label: "GitHub", url: "https://github.com/example" },
+        { label: "Portfolio", url: "https://portfolio.example/ada-lovelace" },
+        { label: "Blog", url: "https://blog.example/ada" },
+      ],
+    };
+    answer({ ...OUTPUT, content: { ...CONTENT, header } });
+    await api.runTailoredCv(job);
+    await page.setViewportSize({ width: 480, height: 900 });
+    await signIn(page, ADMIN.email, ADMIN.password);
+    await page.goto(`/es/jobs/${job}/cv`);
+
+    const line = cvPage(page).getByRole("article").locator("header p").filter({ hasText: "ada@example.com" });
+    await expect(line).toBeVisible();
+    // Each part with its dot, grouped by the row it lands on.
+    const rows = await line.evaluate((p) => {
+      const byTop = new Map<number, string[]>();
+      for (const part of Array.from(p.children)) {
+        const top = Math.round(part.getBoundingClientRect().top);
+        byTop.set(top, [...(byTop.get(top) ?? []), (part.textContent ?? "").replace(/\u00a0/g, " ")]);
+      }
+      return Array.from(byTop.values());
+    });
+
+    expect(rows.length).toBeGreaterThan(1);
+    const parts = rows.flat();
+    expect(parts).toEqual([
+      "Guadalajara, Mexico ·",
+      "ada@example.com ·",
+      "+52 33 0000 0000 ·",
+      "github.com/example ·",
+      "portfolio.example/ada-lovelace ·",
+      "blog.example/ada",
+    ]);
+    for (const row of rows) {
+      expect(row[0]).not.toMatch(/^·/);
+    }
   });
 
   test("prints the CV alone, on one Letter page", async ({ page, api }) => {
