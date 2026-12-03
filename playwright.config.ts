@@ -1,5 +1,5 @@
 import { defineConfig, devices } from "@playwright/test";
-import { API_PORT, API_URL, FAKE_ANTHROPIC_URL, WEB_PORT, WEB_URL } from "./e2e/env";
+import { API_PORT, API_URL, FAKE_ANTHROPIC_URL, FAKE_BOARDS_URL, WEB_PORT, WEB_URL } from "./e2e/env";
 import { testDatabaseUrl } from "./e2e/test-database";
 
 /**
@@ -38,6 +38,12 @@ export default defineConfig({
         ANTHROPIC_API_KEY: "sk-ant-fake-key-for-tests",
         ANTHROPIC_BASE_URL: FAKE_ANTHROPIC_URL,
         ANTHROPIC_MODEL: "claude-opus-5-5",
+        // The fake job boards of e2e/fake-job-boards.ts, and no daily check: no test reads a real board (API decision
+        // 062).
+        RADAR_GREENHOUSE_URL: `${FAKE_BOARDS_URL}/greenhouse`,
+        RADAR_LEVER_URL: `${FAKE_BOARDS_URL}/lever`,
+        RADAR_ASHBY_URL: `${FAKE_BOARDS_URL}/ashby`,
+        RADAR_AUTO_CHECK: "false",
       },
       reuseExistingServer: false,
       timeout: 120_000,

@@ -14,7 +14,8 @@
     "cv": "Mi CV",
     "activity": "Actividad de la cuenta",
     "demo": "Demo",
-    "demoHint": "Cuenta de demostración: todos sus datos son ficticios."
+    "demoHint": "Cuenta de demostración: todos sus datos son ficticios.",
+    "radar": "Radar"
   },
   "Preferences": {
     "darkTheme": "Tema oscuro",
@@ -473,7 +474,8 @@
         "company_site": "Sitio de la empresa",
         "job_board": "Bolsa de trabajo",
         "recruiter": "Reclutador",
-        "other": "Otro"
+        "other": "Otro",
+        "radar": "Radar"
       },
       "workMode": {
         "remote": "Remoto",
@@ -832,6 +834,64 @@
       "hint": "Si no lo pediste tú, habla con el administrador y cambia tu contraseña.",
       "gotIt": "Entendido",
       "seeActivity": "Ver la actividad"
+    }
+  },
+  "Radar": {
+    "title": "Radar",
+    "description": "Revisa cada día las bolsas de trabajo públicas de tus empresas objetivo y te avisa de lo nuevo.",
+    "companies": {
+      "title": "Empresas",
+      "description": "Las empresas que el Radar sigue, en Greenhouse, Lever o Ashby.",
+      "field": "Página de empleos",
+      "hint": "Pega la página de empleos de la empresa, o la de una de sus vacantes.",
+      "add": "Agregar",
+      "adding": "Revisando la bolsa…",
+      "empty": "Todavía no sigues ninguna empresa.",
+      "checkedAt": "Revisada el <date></date>",
+      "neverChecked": "Sin revisar todavía",
+      "privacy": "Tu lista vive solo en la base de datos de Kairo. Cada revisión pide a cada bolsa su lista pública de vacantes; no se manda nada tuyo.",
+      "errors": {
+        "radar_url_unsupported": "Pega una página de empleos de Greenhouse, Lever o Ashby.",
+        "radar_source_exists": "Ya sigues esta empresa.",
+        "radar_source_limit": "El Radar sigue hasta 100 empresas.",
+        "radar_board_not_found": "No hay una bolsa con ese nombre.",
+        "radar_board_unreachable": "La bolsa no respondió. Intenta más tarde.",
+        "radar_board_invalid": "La bolsa respondió algo que Kairo no puede leer."
+      },
+      "lastError": {
+        "board_not_found": "En la última revisión, la bolsa ya no existía con ese nombre.",
+        "board_unreachable": "En la última revisión, la bolsa no respondió.",
+        "board_invalid": "En la última revisión, la bolsa respondió algo que Kairo no puede leer."
+      },
+      "rename": {
+        "button": "Renombrar {name}",
+        "title": "Renombrar empresa",
+        "label": "Nombre",
+        "save": "Guardar",
+        "saving": "Guardando…"
+      },
+      "remove": {
+        "button": "Quitar {name}",
+        "title": "¿Quitar {name} del Radar?",
+        "description": "También se quitan sus vacantes de la bandeja. Las que ya agregaste a tus vacantes se quedan.",
+        "cancel": "Cancelar",
+        "confirm": "Quitar",
+        "removing": "Quitando…"
+      }
+    },
+    "filter": {
+      "title": "Filtro",
+      "description": "Solo llegan a la bandeja las vacantes que pasan el filtro. Un cambio cuenta desde la siguiente revisión.",
+      "include": "El título debe tener alguna de estas palabras",
+      "includeHint": "Separadas por comas. Vacío: cualquier título.",
+      "exclude": "Descartar si el título tiene alguna de estas",
+      "excludeHint": "Separadas por comas. Ganan sobre las de arriba.",
+      "tooMany": "Hasta 30 palabras, de hasta 50 caracteres cada una.",
+      "remoteOnly": "Solo remotas",
+      "remoteHint": "Según lo que diga cada bolsa. Greenhouse no lo dice: ahí cuenta si la ubicación dice «remote».",
+      "save": "Guardar filtro",
+      "saving": "Guardando…",
+      "saved": "Guardado"
     }
   }
 }

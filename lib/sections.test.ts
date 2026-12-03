@@ -10,11 +10,13 @@ describe("sectionOf", () => {
     expect(sectionOf("/contacts/new")).toBe("contacts");
     expect(sectionOf("/learning/new")).toBe("learning");
     expect(sectionOf("/skills")).toBe("learning");
+    expect(sectionOf("/radar")).toBe("radar");
   });
 
   it("leaves pages outside every section, and names that only start alike", () => {
     expect(sectionOf("/password")).toBeNull();
     expect(sectionOf("/admin/users")).toBeNull();
     expect(sectionOf("/jobsearch")).toBeNull();
+    expect(sectionOf("/radarscope")).toBeNull();
   });
 });

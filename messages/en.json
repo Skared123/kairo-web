@@ -14,7 +14,8 @@
     "cv": "My CV",
     "activity": "Account activity",
     "demo": "Demo",
-    "demoHint": "Demo account: all its data is fictional."
+    "demoHint": "Demo account: all its data is fictional.",
+    "radar": "Radar"
   },
   "Preferences": {
     "darkTheme": "Dark theme",
@@ -473,7 +474,8 @@
         "company_site": "Company site",
         "job_board": "Job board",
         "recruiter": "Recruiter",
-        "other": "Other"
+        "other": "Other",
+        "radar": "Radar"
       },
       "workMode": {
         "remote": "Remote",
@@ -832,6 +834,64 @@
       "hint": "If you did not ask for it, talk to the admin and change your password.",
       "gotIt": "Got it",
       "seeActivity": "See the activity"
+    }
+  },
+  "Radar": {
+    "title": "Radar",
+    "description": "Checks your target companies' public job boards every day and tells you what is new.",
+    "companies": {
+      "title": "Companies",
+      "description": "The companies the Radar watches, on Greenhouse, Lever or Ashby.",
+      "field": "Careers page",
+      "hint": "Paste the company's careers page, or one of its postings.",
+      "add": "Add",
+      "adding": "Checking the board…",
+      "empty": "You do not watch any company yet.",
+      "checkedAt": "Checked on <date></date>",
+      "neverChecked": "Not checked yet",
+      "privacy": "Your list lives only in Kairo's database. Each check asks every board for its public list of postings; nothing about you is sent.",
+      "errors": {
+        "radar_url_unsupported": "Paste a careers page on Greenhouse, Lever or Ashby.",
+        "radar_source_exists": "You already watch this company.",
+        "radar_source_limit": "The Radar watches up to 100 companies.",
+        "radar_board_not_found": "There is no job board with that name.",
+        "radar_board_unreachable": "The job board did not answer. Try again later.",
+        "radar_board_invalid": "The job board answered something Kairo cannot read."
+      },
+      "lastError": {
+        "board_not_found": "At the last check, the board no longer existed under that name.",
+        "board_unreachable": "At the last check, the board did not answer.",
+        "board_invalid": "At the last check, the board answered something Kairo cannot read."
+      },
+      "rename": {
+        "button": "Rename {name}",
+        "title": "Rename company",
+        "label": "Name",
+        "save": "Save",
+        "saving": "Saving…"
+      },
+      "remove": {
+        "button": "Remove {name}",
+        "title": "Remove {name} from the Radar?",
+        "description": "Its postings leave the inbox too. The ones you already added to your jobs stay.",
+        "cancel": "Cancel",
+        "confirm": "Remove",
+        "removing": "Removing…"
+      }
+    },
+    "filter": {
+      "title": "Filter",
+      "description": "Only postings that pass the filter reach the inbox. A change counts from the next check on.",
+      "include": "The title must contain one of these words",
+      "includeHint": "Separated by commas. Empty: any title.",
+      "exclude": "Skip it if the title contains one of these",
+      "excludeHint": "Separated by commas. They win over the ones above.",
+      "tooMany": "Up to 30 words, of up to 50 characters each.",
+      "remoteOnly": "Remote only",
+      "remoteHint": "As each board says. Greenhouse does not say: there, the location must say \"remote\".",
+      "save": "Save filter",
+      "saving": "Saving…",
+      "saved": "Saved"
     }
   }
 }

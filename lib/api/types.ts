@@ -101,3 +101,17 @@ export type AnalysisRequirement = Analysis["requirements"][number];
 /** A job's tailored CV, as `GET /jobs/{jobId}/tailored-cv` returns it (API decisions 051 to 054). */
 export type TailoredCv = paths["/jobs/{jobId}/tailored-cv"]["get"]["responses"][200]["content"]["application/json"];
 export type TailoredCvContent = TailoredCv["content"];
+
+/** A company the Radar watches, as `GET /radar/sources` returns it (API decision 058). */
+export type RadarSource = paths["/radar/sources"]["get"]["responses"][200]["content"]["application/json"][number];
+export type BoardProvider = RadarSource["provider"];
+export type BoardError = NonNullable<RadarSource["lastError"]>;
+
+/** The Radar's filter and its last check, as `GET /radar/settings` returns it (API decisions 060, 061). */
+export type RadarSettings = paths["/radar/settings"]["get"]["responses"][200]["content"]["application/json"];
+
+/** A posting in the Radar's inbox, as `GET /radar/postings` returns it (API decision 059). */
+export type RadarPosting = paths["/radar/postings"]["get"]["responses"][200]["content"]["application/json"][number];
+
+/** What a check did, as `POST /radar/check` answers it. */
+export type RadarCheckSummary = paths["/radar/check"]["post"]["responses"][200]["content"]["application/json"];

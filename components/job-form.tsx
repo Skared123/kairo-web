@@ -44,7 +44,10 @@ export function JobForm({
   }
 
   // One line per list, so every option's translation key is checked.
-  const sources = JOB_SOURCES.map((value) => ({ value, label: t(`options.source.${value}`) }));
+  const sources = JOB_SOURCES.filter((value) => value !== "radar" || defaultValues.source === "radar").map((value) => ({
+    value,
+    label: t(`options.source.${value}`),
+  }));
   const workModes = WORK_MODES.map((value) => ({ value, label: t(`options.workMode.${value}`) }));
   const contractTypes = CONTRACT_TYPES.map((value) => ({ value, label: t(`options.contractType.${value}`) }));
   const periods = SALARY_PERIODS.map((value) => ({ value, label: t(`options.period.${value}`) }));

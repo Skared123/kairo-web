@@ -516,6 +516,118 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/radar/sources": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["RadarController_listSources"];
+        put?: never;
+        post: operations["RadarController_addSource"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/radar/sources/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["RadarController_removeSource"];
+        options?: never;
+        head?: never;
+        patch: operations["RadarController_renameSource"];
+        trace?: never;
+    };
+    "/radar/settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["RadarController_getSettings"];
+        put: operations["RadarController_saveSettings"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/radar/check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["RadarController_check"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/radar/postings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["RadarController_listPostings"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/radar/postings/{id}/add": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["RadarController_addPosting"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/radar/postings/{id}/dismiss": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["RadarController_dismissPosting"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -995,7 +1107,7 @@ export interface operations {
                         title: string;
                         url: string | null;
                         /** @enum {string|null} */
-                        source: "linkedin" | "referral" | "company_site" | "job_board" | "recruiter" | "other" | null;
+                        source: "linkedin" | "referral" | "company_site" | "job_board" | "recruiter" | "other" | "radar" | null;
                         /** @enum {string|null} */
                         workMode: "remote" | "hybrid" | "onsite" | null;
                         location: string | null;
@@ -1046,7 +1158,7 @@ export interface operations {
                     /** Format: uri */
                     url?: string | null;
                     /** @enum {string|null} */
-                    source?: "linkedin" | "referral" | "company_site" | "job_board" | "recruiter" | "other" | null;
+                    source?: "linkedin" | "referral" | "company_site" | "job_board" | "recruiter" | "other" | "radar" | null;
                     /** @enum {string|null} */
                     workMode?: "remote" | "hybrid" | "onsite" | null;
                     location?: string | null;
@@ -1081,7 +1193,7 @@ export interface operations {
                         title: string;
                         url: string | null;
                         /** @enum {string|null} */
-                        source: "linkedin" | "referral" | "company_site" | "job_board" | "recruiter" | "other" | null;
+                        source: "linkedin" | "referral" | "company_site" | "job_board" | "recruiter" | "other" | "radar" | null;
                         /** @enum {string|null} */
                         workMode: "remote" | "hybrid" | "onsite" | null;
                         location: string | null;
@@ -1156,7 +1268,7 @@ export interface operations {
                         title: string;
                         url: string | null;
                         /** @enum {string|null} */
-                        source: "linkedin" | "referral" | "company_site" | "job_board" | "recruiter" | "other" | null;
+                        source: "linkedin" | "referral" | "company_site" | "job_board" | "recruiter" | "other" | "radar" | null;
                         /** @enum {string|null} */
                         workMode: "remote" | "hybrid" | "onsite" | null;
                         location: string | null;
@@ -1242,7 +1354,7 @@ export interface operations {
                     /** Format: uri */
                     url?: string | null;
                     /** @enum {string|null} */
-                    source?: "linkedin" | "referral" | "company_site" | "job_board" | "recruiter" | "other" | null;
+                    source?: "linkedin" | "referral" | "company_site" | "job_board" | "recruiter" | "other" | "radar" | null;
                     /** @enum {string|null} */
                     workMode?: "remote" | "hybrid" | "onsite" | null;
                     location?: string | null;
@@ -1275,7 +1387,7 @@ export interface operations {
                         title: string;
                         url: string | null;
                         /** @enum {string|null} */
-                        source: "linkedin" | "referral" | "company_site" | "job_board" | "recruiter" | "other" | null;
+                        source: "linkedin" | "referral" | "company_site" | "job_board" | "recruiter" | "other" | "radar" | null;
                         /** @enum {string|null} */
                         workMode: "remote" | "hybrid" | "onsite" | null;
                         location: string | null;
@@ -1348,7 +1460,7 @@ export interface operations {
                         title: string;
                         url: string | null;
                         /** @enum {string|null} */
-                        source: "linkedin" | "referral" | "company_site" | "job_board" | "recruiter" | "other" | null;
+                        source: "linkedin" | "referral" | "company_site" | "job_board" | "recruiter" | "other" | "radar" | null;
                         /** @enum {string|null} */
                         workMode: "remote" | "hybrid" | "onsite" | null;
                         location: string | null;
@@ -1805,6 +1917,7 @@ export interface operations {
                                 name: string;
                             }[];
                         } | null;
+                        radarNew: number;
                     };
                 };
             };
@@ -3346,6 +3459,441 @@ export interface operations {
         requestBody?: never;
         responses: {
             204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    RadarController_listSources: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                        /** @enum {string} */
+                        provider: "greenhouse" | "lever" | "ashby";
+                        board: string;
+                        company: string;
+                        /** Format: uri */
+                        careersUrl: string;
+                        /** Format: date-time */
+                        lastCheckedAt: string | null;
+                        /** @enum {string|null} */
+                        lastError: "board_not_found" | "board_unreachable" | "board_invalid" | null;
+                        /** Format: date-time */
+                        createdAt: string;
+                    }[];
+                };
+            };
+        };
+    };
+    RadarController_addSource: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    url: string;
+                    company?: string | null;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                        /** @enum {string} */
+                        provider: "greenhouse" | "lever" | "ashby";
+                        board: string;
+                        company: string;
+                        /** Format: uri */
+                        careersUrl: string;
+                        /** Format: date-time */
+                        lastCheckedAt: string | null;
+                        /** @enum {string|null} */
+                        lastError: "board_not_found" | "board_unreachable" | "board_invalid" | null;
+                        /** Format: date-time */
+                        createdAt: string;
+                    };
+                };
+            };
+            /** @description radar_url_unsupported: not a Greenhouse, Lever or Ashby careers page; radar_source_limit */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description radar_source_exists: the Radar already watches this company */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description radar_board_not_found: no job board with that name */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description radar_board_unreachable or radar_board_invalid: the board could not be read */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    RadarController_removeSource: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description radar_source_not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    RadarController_renameSource: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    company: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                        /** @enum {string} */
+                        provider: "greenhouse" | "lever" | "ashby";
+                        board: string;
+                        company: string;
+                        /** Format: uri */
+                        careersUrl: string;
+                        /** Format: date-time */
+                        lastCheckedAt: string | null;
+                        /** @enum {string|null} */
+                        lastError: "board_not_found" | "board_unreachable" | "board_invalid" | null;
+                        /** Format: date-time */
+                        createdAt: string;
+                    };
+                };
+            };
+            /** @description radar_source_not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    RadarController_getSettings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        includeKeywords: string[];
+                        excludeKeywords: string[];
+                        remoteOnly: boolean;
+                        /** Format: date-time */
+                        lastRunAt: string | null;
+                    };
+                };
+            };
+        };
+    };
+    RadarController_saveSettings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    includeKeywords: string[];
+                    excludeKeywords: string[];
+                    remoteOnly: boolean;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        includeKeywords: string[];
+                        excludeKeywords: string[];
+                        remoteOnly: boolean;
+                        /** Format: date-time */
+                        lastRunAt: string | null;
+                    };
+                };
+            };
+            /** @description Invalid fields */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    RadarController_check: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        checked: number;
+                        newPostings: number;
+                        failed: number;
+                    };
+                };
+            };
+            /** @description radar_check_running: a check of this user is already running */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    RadarController_listPostings: {
+        parameters: {
+            query?: {
+                status?: "new" | "added" | "dismissed";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                        source: {
+                            /** Format: uuid */
+                            id: string;
+                            company: string;
+                            /** @enum {string} */
+                            provider: "greenhouse" | "lever" | "ashby";
+                        };
+                        title: string;
+                        url: string | null;
+                        location: string | null;
+                        remote: boolean | null;
+                        team: string | null;
+                        /** Format: date-time */
+                        publishedAt: string | null;
+                        /** Format: date-time */
+                        firstSeenAt: string;
+                        /** Format: date-time */
+                        closedAt: string | null;
+                        /** @enum {string} */
+                        status: "new" | "added" | "dismissed";
+                        /** Format: uuid */
+                        jobId: string | null;
+                        alreadyInJobs: boolean;
+                    }[];
+                };
+            };
+        };
+    };
+    RadarController_addPosting: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                        company: string;
+                        title: string;
+                        url: string | null;
+                        /** @enum {string|null} */
+                        source: "linkedin" | "referral" | "company_site" | "job_board" | "recruiter" | "other" | "radar" | null;
+                        /** @enum {string|null} */
+                        workMode: "remote" | "hybrid" | "onsite" | null;
+                        location: string | null;
+                        timeZoneNotes: string | null;
+                        /** @enum {string|null} */
+                        contractType: "employee" | "contractor" | null;
+                        salaryMin: number | null;
+                        salaryMax: number | null;
+                        salaryCurrency: string | null;
+                        /** @enum {string|null} */
+                        salaryPeriod: "month" | "year" | null;
+                        description: string | null;
+                        notes: string | null;
+                        /** @enum {string} */
+                        status: "to_review" | "to_apply" | "applied" | "interviewing" | "offer" | "accepted" | "rejected" | "discarded";
+                        /** Format: date */
+                        nextFollowUpOn: string | null;
+                        nextFollowUpNote: string | null;
+                        criteria: {
+                            /** @enum {string|null} */
+                            salary: "meets" | "misses" | "unknown" | "not_comparable" | null;
+                            /** @enum {string|null} */
+                            remote: "meets" | "misses" | "unknown" | null;
+                            /** @enum {string|null} */
+                            contract: "meets" | "misses" | "unknown" | null;
+                        };
+                        /** Format: date-time */
+                        createdAt: string;
+                        /** Format: date-time */
+                        updatedAt: string;
+                        possibleDuplicates: {
+                            /** Format: uuid */
+                            id: string;
+                            company: string;
+                            title: string;
+                            url: string | null;
+                            /** @enum {string} */
+                            status: "to_review" | "to_apply" | "applied" | "interviewing" | "offer" | "accepted" | "rejected" | "discarded";
+                        }[];
+                    };
+                };
+            };
+            /** @description radar_posting_not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description radar_posting_added: already among the jobs */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    RadarController_dismissPosting: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description radar_posting_not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description radar_posting_added: already among the jobs */
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };

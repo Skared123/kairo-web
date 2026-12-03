@@ -63,6 +63,42 @@ export class Api {
     return (await res.json()).temporaryPassword;
   }
 
+  /** Adds a company to the signed-in admin's Radar from its careers page; its fake board must answer. */
+  async addRadarSource(url: string): Promise<string> {
+    const res = await this.context.post("/radar/sources", { data: { url } });
+    expect(res.status()).toBe(201);
+    return (await res.json()).id;
+  }
+
+  /** Replaces the signed-in admin's Radar filter. */
+  async saveRadarFilter(filter: { includeKeywords?: string[]; excludeKeywords?: string[]; remoteOnly?: boolean }) {
+    const res = await this.context.put("/radar/settings", {
+      data: { includeKeywords: [], excludeKeywords: [], remoteOnly: false, ...filter },
+    });
+    expect(res.status()).toBe(200);
+  }
+
+  /** Checks the signed-in admin's companies now, as Check now does. */
+  async checkRadar(): Promise<{ checked: number; newPostings: number; failed: number }> {
+    const res = await this.context.post("/radar/check");
+    expect(res.status()).toBe(200);
+    return res.json();
+  }
+
+  /** The signed-in admin's new postings in the Radar's inbox. */
+  async radarInbox(): Promise<{ id: string; title: string }[]> {
+    const res = await this.context.get("/radar/postings");
+    expect(res.status()).toBe(200);
+    return res.json();
+  }
+
+  /** Adds a posting from the inbox to the signed-in admin's jobs, and returns the job's id. */
+  async addRadarPosting(id: string): Promise<string> {
+    const res = await this.context.post(`/radar/postings/${id}/add`);
+    expect(res.status()).toBe(201);
+    return (await res.json()).id;
+  }
+
   /** Creates a job for the signed-in admin and returns its id. */
   async createJob(fields: Record<string, unknown>): Promise<string> {
     const res = await this.context.post("/jobs", { data: fields });

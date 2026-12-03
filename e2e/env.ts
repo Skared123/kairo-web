@@ -7,3 +7,7 @@ export const API_URL = `http://localhost:${API_PORT}`;
 /** The fake Claude API the test API talks to (API decision 050); the analysis tests start it. */
 export const FAKE_ANTHROPIC_PORT = 4199;
 export const FAKE_ANTHROPIC_URL = `http://127.0.0.1:${FAKE_ANTHROPIC_PORT}`;
+
+/** The fake job boards the test API's Radar reads (API decision 062); the Radar tests start them. */
+export const FAKE_BOARDS_PORT = 4198;
+export const FAKE_BOARDS_URL = `http://127.0.0.1:${FAKE_BOARDS_PORT}`;

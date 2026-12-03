@@ -1,5 +1,5 @@
 /** The app's sections in the header (decision 044). */
-export type SectionKey = "today" | "jobs" | "contacts" | "learning";
+export type SectionKey = "today" | "jobs" | "contacts" | "learning" | "radar";
 
 /** Each section, with the pages that belong to it. */
 export const SECTIONS: { key: SectionKey; href: string; pages: string[] }[] = [
@@ -7,6 +7,7 @@ export const SECTIONS: { key: SectionKey; href: string; pages: string[] }[] = [
   { key: "jobs", href: "/jobs", pages: ["/jobs", "/criteria"] },
   { key: "contacts", href: "/contacts", pages: ["/contacts"] },
   { key: "learning", href: "/learning", pages: ["/learning", "/skills"] },
+  { key: "radar", href: "/radar", pages: ["/radar"] },
 ];
 
 /** The section a path (without its locale) is in, or null: the password and admin pages are in none. */
