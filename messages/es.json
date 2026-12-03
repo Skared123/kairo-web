@@ -15,7 +15,8 @@
     "activity": "Actividad de la cuenta",
     "demo": "Demo",
     "demoHint": "Cuenta de demostración: todos sus datos son ficticios.",
-    "radar": "Radar"
+    "radar": "Radar",
+    "metrics": "Métricas"
   },
   "Preferences": {
     "darkTheme": "Tema oscuro",
@@ -951,6 +952,25 @@
       "applications": "Aplicaciones",
       "weekOf": "Semana del {week}",
       "bar": "Semana del {week}: {count, plural, one {# aplicación} other {# aplicaciones}}"
+    },
+    "columns": {
+      "applications": "Aplicaciones",
+      "responses": "Respuestas",
+      "interviews": "Entrevistas",
+      "offers": "Ofertas",
+      "responseRate": "Tasa de respuesta"
+    },
+    "bySource": {
+      "title": "Por fuente",
+      "source": "Fuente",
+      "none": "Sin fuente"
+    },
+    "byContact": {
+      "title": "Con o sin contacto",
+      "group": "Vacantes",
+      "withContact": "Con contacto",
+      "withoutContact": "Sin contacto",
+      "note": "Una vacante cuenta con contacto si hoy tiene al menos uno vinculado."
     }
   }
 }

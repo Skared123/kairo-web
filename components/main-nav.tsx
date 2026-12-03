@@ -1,6 +1,6 @@
 "use client";
 
-import { BookUser, Briefcase, CalendarCheck, GraduationCap, Radar, type LucideIcon } from "lucide-react";
+import { BookUser, Briefcase, CalendarCheck, ChartColumn, GraduationCap, Radar, type LucideIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { Link, usePathname } from "@/i18n/navigation";
@@ -13,6 +13,7 @@ const ICONS: Record<SectionKey, LucideIcon> = {
   contacts: BookUser,
   learning: GraduationCap,
   radar: Radar,
+  metrics: ChartColumn,
 };
 
 /** The sections, with the current one marked. It reads the path, so it goes behind <Suspense>. */

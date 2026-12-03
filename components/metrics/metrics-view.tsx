@@ -6,14 +6,15 @@ import { Button } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
 import { browserApi } from "@/lib/api/browser";
 import type { Metrics } from "@/lib/api/types";
-import type { MetricsPeriod } from "@/lib/metrics";
+import { formatRate, type MetricsPeriod } from "@/lib/metrics";
+import { ByContact, BySource } from "./outcome-tables";
 import { WeeklyBars } from "./weekly-bars";
 
 type State = { kind: "loading" } | { kind: "failed" } | { kind: "loaded"; metrics: Metrics };
 
 /**
- * The metrics of a period, fetched by the browser with its own time zone (API decision 064): the figures and the
- * applications per week.
+ * The metrics of a period, fetched by the browser with its own time zone (API decision 064): the figures, the
+ * applications per week, and what came of them by source and with or without a contact.
  */
 export function MetricsView({ weeks }: { weeks: MetricsPeriod }) {
   const t = useTranslations("Metrics");
@@ -59,6 +60,8 @@ export function MetricsView({ weeks }: { weeks: MetricsPeriod }) {
     <div className="flex flex-col gap-8">
       <Totals totals={metrics.totals} />
       <WeeklyBars weekly={metrics.weekly} />
+      <BySource bySource={metrics.bySource} />
+      <ByContact byContact={metrics.byContact} />
     </div>
   );
 }
@@ -66,12 +69,11 @@ export function MetricsView({ weeks }: { weeks: MetricsPeriod }) {
 function Totals({ totals }: { totals: Metrics["totals"] }) {
   const t = useTranslations("Metrics.totals");
   const locale = useLocale();
-  const percent = new Intl.NumberFormat(locale, { style: "percent", maximumFractionDigits: 0 });
   const days = new Intl.NumberFormat(locale, { maximumFractionDigits: 1 });
   return (
     <dl className="grid grid-cols-2 gap-3 sm:grid-cols-5">
       <Figure label={t("applications")}>{totals.applications}</Figure>
-      <Figure label={t("responseRate")}>{totals.responseRate === null ? "—" : percent.format(totals.responseRate)}</Figure>
+      <Figure label={t("responseRate")}>{formatRate(totals.responseRate, locale)}</Figure>
       <Figure label={t("interviews")}>{totals.interviews}</Figure>
       <Figure label={t("offers")}>{totals.offers}</Figure>
       <Figure label={t("daysToRespond")}>

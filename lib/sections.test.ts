@@ -11,6 +11,7 @@ describe("sectionOf", () => {
     expect(sectionOf("/learning/new")).toBe("learning");
     expect(sectionOf("/skills")).toBe("learning");
     expect(sectionOf("/radar")).toBe("radar");
+    expect(sectionOf("/metrics")).toBe("metrics");
   });
 
   it("leaves pages outside every section, and names that only start alike", () => {
@@ -18,5 +19,6 @@ describe("sectionOf", () => {
     expect(sectionOf("/admin/users")).toBeNull();
     expect(sectionOf("/jobsearch")).toBeNull();
     expect(sectionOf("/radarscope")).toBeNull();
+    expect(sectionOf("/metricsboard")).toBeNull();
   });
 });

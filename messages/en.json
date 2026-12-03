@@ -15,7 +15,8 @@
     "activity": "Account activity",
     "demo": "Demo",
     "demoHint": "Demo account: all its data is fictional.",
-    "radar": "Radar"
+    "radar": "Radar",
+    "metrics": "Metrics"
   },
   "Preferences": {
     "darkTheme": "Dark theme",
@@ -951,6 +952,25 @@
       "applications": "Applications",
       "weekOf": "Week of {week}",
       "bar": "Week of {week}: {count, plural, one {# application} other {# applications}}"
+    },
+    "columns": {
+      "applications": "Applications",
+      "responses": "Responses",
+      "interviews": "Interviews",
+      "offers": "Offers",
+      "responseRate": "Response rate"
+    },
+    "bySource": {
+      "title": "By source",
+      "source": "Source",
+      "none": "No source"
+    },
+    "byContact": {
+      "title": "With or without a contact",
+      "group": "Jobs",
+      "withContact": "With a contact",
+      "withoutContact": "Without a contact",
+      "note": "A job counts as having a contact if at least one is linked to it today."
     }
   }
 }

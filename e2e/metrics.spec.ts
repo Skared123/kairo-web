@@ -9,6 +9,14 @@ async function job(api: Api, steps: [string, number][], fields: Record<string, u
   return id;
 }
 
+/** Each row of a table as its cells' text, the header row first; a percent's space is dropped. */
+async function rowsOf(table: import("@playwright/test").Locator): Promise<string[][]> {
+  const rows = await table.getByRole("row").all();
+  return Promise.all(
+    rows.map(async (row) => (await row.locator("th, td").allTextContents()).map((text) => text.replace(/\s+%/, "%"))),
+  );
+}
+
 /** The figure under a label in the totals row. */
 const figure = (page: import("@playwright/test").Page, label: string) =>
   page.getByRole("term").filter({ hasText: label }).locator("xpath=following-sibling::dd[1]");
@@ -47,6 +55,55 @@ test("shows the totals and the applications per week", async ({ page, api }) => 
   const counts = await table.getByRole("cell").allTextContents();
   expect(counts.map(Number).reduce((total, count) => total + count, 0)).toBe(3);
   await expect(table.getByRole("rowheader").first()).toHaveText(/^Semana del /);
+});
+
+test("shows what came of the applications by source and with or without a contact", async ({ page, api }) => {
+  await api.setupAdmin();
+  const referred = await job(api, [["applied", 9], ["interviewing", 5]], { source: "referral" });
+  await job(api, [["applied", 8], ["rejected", 4]], { source: "referral" });
+  await job(api, [["applied", 7]], { source: "linkedin" });
+  await job(api, [["applied", 6], ["offer", 2]]);
+  // Never applied to: neither its source nor its contact shows.
+  const saved = await job(api, [["to_review", 3]], { source: "recruiter" });
+  const contact = await api.createContact({ name: "Margaret Hamilton" });
+  await api.linkContact(contact, referred);
+  await api.linkContact(contact, saved);
+  await signIn(page, ADMIN.email, ADMIN.password);
+  await page.goto("/es/metrics");
+
+  // Most applications first; a tie goes by name, and jobs without a source last.
+  const bySource = page.getByRole("table", { name: "Por fuente" });
+  await expect(bySource.getByRole("row")).toHaveCount(4);
+  expect(await rowsOf(bySource)).toEqual([
+    ["Fuente", "Aplicaciones", "Respuestas", "Tasa de respuesta", "Entrevistas", "Ofertas"],
+    ["Referido", "2", "2", "100%", "1", "0"],
+    ["LinkedIn", "1", "0", "0%", "0", "0"],
+    ["Sin fuente", "1", "1", "100%", "1", "1"],
+  ]);
+
+  const byContact = page.getByRole("table", { name: "Con o sin contacto" });
+  await expect(byContact.getByRole("row")).toHaveCount(3);
+  expect(await rowsOf(byContact)).toEqual([
+    ["Vacantes", "Aplicaciones", "Respuestas", "Tasa de respuesta"],
+    ["Con contacto", "1", "1", "100%"],
+    ["Sin contacto", "3", "2", "67%"],
+  ]);
+  await expect(page.getByText("Una vacante cuenta con contacto si hoy tiene al menos uno vinculado.")).toBeVisible();
+});
+
+test("is a section of the navigation", async ({ page, api }) => {
+  await api.setupAdmin();
+  await signIn(page, ADMIN.email, ADMIN.password);
+  const nav = page.getByRole("banner").getByRole("navigation", { name: "Secciones" });
+  await nav.getByRole("link", { name: "Métricas" }).click();
+  await expect(page).toHaveURL(/\/es\/metrics$/);
+  await expect(page.getByRole("heading", { name: "Métricas", level: 1 })).toBeVisible();
+  await expect(nav.locator('[aria-current="page"]')).toHaveText("Métricas");
+
+  // The period keeps the section marked.
+  await page.getByRole("navigation", { name: "Periodo" }).getByRole("link", { name: "4 semanas" }).click();
+  await expect(page).toHaveURL(/weeks=4$/);
+  await expect(nav.locator('[aria-current="page"]')).toHaveText("Métricas");
 });
 
 test("changes the period with its tabs, kept in the URL", async ({ page, api }) => {
@@ -108,7 +165,7 @@ test("says when the metrics cannot be loaded", async ({ page, api }) => {
 
 test("speaks English too", async ({ page, api }) => {
   await api.setupAdmin();
-  await job(api, [["applied", 2], ["interviewing", 1]]);
+  await job(api, [["applied", 2], ["interviewing", 1]], { source: "company_site" });
   await signIn(page, ADMIN.email, ADMIN.password);
   await page.goto("/en/metrics");
 
@@ -116,6 +173,18 @@ test("speaks English too", async ({ page, api }) => {
   await expect(figure(page, "Response rate")).toHaveText("100%");
   await expect(page.getByRole("link", { name: "4 weeks" })).toBeVisible();
   await expect(page.getByRole("table", { name: "Applications per week" })).toBeAttached();
+  await expect(page.getByRole("banner").getByRole("link", { name: "Metrics" })).toHaveAttribute("aria-current", "page");
+
+  const bySource = page.getByRole("table", { name: "By source" });
+  await expect(bySource.getByRole("row")).toHaveCount(2);
+  expect((await rowsOf(bySource))[1]).toEqual(["Company site", "1", "1", "100%", "1", "0"]);
+  // No application had a contact: nothing to divide by.
+  const byContact = page.getByRole("table", { name: "With or without a contact" });
+  await expect(byContact.getByRole("row")).toHaveCount(3);
+  expect((await rowsOf(byContact)).slice(1)).toEqual([
+    ["With a contact", "0", "0", "—"],
+    ["Without a contact", "1", "1", "100%"],
+  ]);
 });
 
 test("never counts another user's jobs", async ({ page, api }) => {

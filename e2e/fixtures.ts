@@ -149,6 +149,11 @@ export class Api {
     return (await res.json()).id;
   }
 
+  /** Links one of the signed-in admin's contacts to one of their jobs. */
+  async linkContact(contactId: string, jobId: string): Promise<void> {
+    expect((await this.context.put(`/contacts/${contactId}/jobs/${jobId}`)).status()).toBe(204);
+  }
+
   /** Changes one of the signed-in admin's jobs. */
   async updateJob(id: string, fields: Record<string, unknown>): Promise<void> {
     const res = await this.context.patch(`/jobs/${id}`, { data: fields });

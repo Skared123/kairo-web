@@ -2,6 +2,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { useId } from "react";
 import type { Metrics } from "@/lib/api/types";
 import { barHeight, showsWeekLabel } from "@/lib/metrics";
+import { cn } from "@/lib/utils";
 
 /**
  * Applications per week as bars drawn with HTML (API decision 066), each with its number. Screen readers get the same
@@ -36,10 +37,18 @@ export function WeeklyBars({ weekly }: { weekly: Metrics["weekly"] }) {
       </div>
       <div aria-hidden className="flex gap-1">
         {weekly.map((week, index) => (
-          // A label may be wider than its bar: it overflows onto its unlabeled neighbors, centered under its own.
+          // A label may be wider than its bar: it overflows onto its unlabeled neighbors, centered under its own. A
+          // phone shows fewer of them.
           <span key={week.weekStart} className="flex min-w-0 flex-1 justify-center overflow-visible">
             {showsWeekLabel(index, weekly.length) && (
-              <span className="whitespace-nowrap text-[10px] text-muted-foreground">{label(week.weekStart)}</span>
+              <span
+                className={cn(
+                  "whitespace-nowrap text-[10px] text-muted-foreground",
+                  !showsWeekLabel(index, weekly.length, true) && "max-sm:invisible",
+                )}
+              >
+                {label(week.weekStart)}
+              </span>
             )}
           </span>
         ))}
