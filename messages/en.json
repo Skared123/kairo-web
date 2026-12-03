@@ -924,5 +924,33 @@
       "failed": "{failed, plural, one {# company did not answer} other {# companies did not answer}}; see its error below.",
       "running": "A check is already running. Wait for it to finish."
     }
+  },
+  "Metrics": {
+    "title": "Metrics",
+    "description": "How much you apply, how often you hear back, and what is working.",
+    "loading": "Counting…",
+    "period": {
+      "label": "Period",
+      "weeks": "{weeks} weeks"
+    },
+    "empty": {
+      "title": "No applications in this period",
+      "description": "A job counts as an application when you move it to Applied or beyond (Interviewing, Offer, Accepted). The metrics come from those stage changes.",
+      "jobs": "Go to jobs"
+    },
+    "totals": {
+      "applications": "Applications",
+      "responseRate": "Response rate",
+      "interviews": "Interviews",
+      "offers": "Offers",
+      "daysToRespond": "Days to respond (median)"
+    },
+    "weekly": {
+      "title": "Applications per week",
+      "week": "Week",
+      "applications": "Applications",
+      "weekOf": "Week of {week}",
+      "bar": "Week of {week}: {count, plural, one {# application} other {# applications}}"
+    }
   }
 }

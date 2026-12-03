@@ -270,6 +270,28 @@ export function seedDemo(): { email: string; password: string } {
   return { email, password };
 }
 
+/**
+ * Gives a job this stage history, each step a stage and how many days ago the job moved to it, written straight to
+ * kairo_test: only the database can date it in the past (API decision 063 reads it).
+ */
+export async function datedHistory(jobId: string, steps: [string, number][]): Promise<void> {
+  const client = new Client({ connectionString: testDatabaseUrl() });
+  await client.connect();
+  try {
+    await client.query("DELETE FROM job_stage_changes WHERE job_id = $1", [jobId]);
+    for (const [index, [status, daysAgo]] of steps.entries()) {
+      await client.query(
+        `INSERT INTO job_stage_changes (job_id, from_status, to_status, changed_at)
+         VALUES ($1, $2, $3, now() - make_interval(days => $4))`,
+        [jobId, index === 0 ? null : steps[index - 1][0], status, daysAgo],
+      );
+    }
+    await client.query("UPDATE jobs SET status = $2 WHERE id = $1", [jobId, steps.at(-1)![0]]);
+  } finally {
+    await client.end();
+  }
+}
+
 /** Makes an account's temporary password past its 72 hours (API decision 026), standing in for the clock. */
 export async function expireTemporaryPassword(email: string): Promise<void> {
   const client = new Client({ connectionString: testDatabaseUrl() });

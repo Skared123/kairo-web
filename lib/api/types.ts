@@ -115,3 +115,6 @@ export type RadarPosting = paths["/radar/postings"]["get"]["responses"][200]["co
 
 /** What a check did, as `POST /radar/check` answers it. */
 export type RadarCheckSummary = paths["/radar/check"]["post"]["responses"][200]["content"]["application/json"];
+
+/** The user's metrics for a period, as `GET /metrics` returns them (API decisions 063 to 065). */
+export type Metrics = paths["/metrics"]["get"]["responses"][200]["content"]["application/json"];

@@ -924,5 +924,33 @@
       "failed": "{failed, plural, one {# empresa no respondió} other {# empresas no respondieron}}; mira su error abajo.",
       "running": "Ya hay una revisión en curso. Espera a que termine."
     }
+  },
+  "Metrics": {
+    "title": "Métricas",
+    "description": "Qué tanto aplicas, qué tanto te responden y qué está funcionando.",
+    "loading": "Calculando…",
+    "period": {
+      "label": "Periodo",
+      "weeks": "{weeks} semanas"
+    },
+    "empty": {
+      "title": "No hay aplicaciones en este periodo",
+      "description": "Una vacante cuenta como aplicación cuando la mueves a Aplicada o más allá (Entrevistas, Oferta, Aceptada). Las métricas salen de esos cambios de etapa.",
+      "jobs": "Ir a vacantes"
+    },
+    "totals": {
+      "applications": "Aplicaciones",
+      "responseRate": "Tasa de respuesta",
+      "interviews": "Entrevistas",
+      "offers": "Ofertas",
+      "daysToRespond": "Días para responder (mediana)"
+    },
+    "weekly": {
+      "title": "Aplicaciones por semana",
+      "week": "Semana",
+      "applications": "Aplicaciones",
+      "weekOf": "Semana del {week}",
+      "bar": "Semana del {week}: {count, plural, one {# aplicación} other {# aplicaciones}}"
+    }
   }
 }
