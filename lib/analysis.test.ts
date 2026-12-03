@@ -27,6 +27,12 @@ describe("aiFailure", () => {
     expect(aiFailure(502, "tailoring_failed")).toBe("failed");
   });
 
+  it("reads a cover letter's errors the same way", () => {
+    expect(aiFailure(502, "cover_letter_refused")).toBe("refused");
+    expect(aiFailure(502, "cover_letter_invalid")).toBe("invalid");
+    expect(aiFailure(502, "cover_letter_failed")).toBe("failed");
+  });
+
   it("tells a job deleted meanwhile from anything else", () => {
     expect(aiFailure(404, undefined)).toBe("jobGone");
     expect(aiFailure(500, undefined)).toBe("unexpected");

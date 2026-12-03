@@ -172,6 +172,12 @@ export class Api {
     expect(res.status()).toBe(200);
   }
 
+  /** Writes the cover letter of one of the signed-in admin's jobs, against whatever the fake Claude API answers. */
+  async runCoverLetter(jobId: string, body: { language: string; note?: string } = { language: "en" }): Promise<void> {
+    const res = await this.context.post(`/jobs/${jobId}/cover-letter`, { data: body });
+    expect(res.status()).toBe(200);
+  }
+
   /** Saves edits to the tailored CV of one of the signed-in admin's jobs. */
   async editTailoredCv(jobId: string, content: unknown): Promise<void> {
     const res = await this.context.patch(`/jobs/${jobId}/tailored-cv`, { data: { content } });

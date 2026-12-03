@@ -102,6 +102,10 @@ export type AnalysisRequirement = Analysis["requirements"][number];
 export type TailoredCv = paths["/jobs/{jobId}/tailored-cv"]["get"]["responses"][200]["content"]["application/json"];
 export type TailoredCvContent = TailoredCv["content"];
 
+/** A job's cover letter, as `GET /jobs/{jobId}/cover-letter` returns it (API decisions 067 to 070). */
+export type CoverLetter = paths["/jobs/{jobId}/cover-letter"]["get"]["responses"][200]["content"]["application/json"];
+export type CoverLetterContent = CoverLetter["content"];
+
 /** A company the Radar watches, as `GET /radar/sources` returns it (API decision 058). */
 export type RadarSource = paths["/radar/sources"]["get"]["responses"][200]["content"]["application/json"][number];
 export type BoardProvider = RadarSource["provider"];

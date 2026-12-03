@@ -21,10 +21,10 @@ export function analysisBlocker({
   return hasDescription ? null : "description_missing";
 }
 
-/** Why an AI run (an analysis or a tailored CV) failed, as the messages name it. */
+/** Why an AI run (an analysis, a tailored CV or a cover letter) failed, as the messages name it. */
 export type AiFailure = AnalysisBlocker | "refused" | "invalid" | "failed" | "jobGone" | "unexpected";
 
-/** The API's answer to a failed AI run, as a message (docs/design/v0.6-ai-analysis.md, v0.7-tailored-cv.md). */
+/** The API's answer to a failed AI run, as a message (docs/design/v0.6-ai-analysis.md, v0.7, v0.10). */
 export function aiFailure(status: number, error: string | undefined): AiFailure {
   switch (error) {
     case "ai_not_configured":
@@ -34,12 +34,15 @@ export function aiFailure(status: number, error: string | undefined): AiFailure 
       return error;
     case "analysis_refused":
     case "tailoring_refused":
+    case "cover_letter_refused":
       return "refused";
     case "analysis_invalid":
     case "tailoring_invalid":
+    case "cover_letter_invalid":
       return "invalid";
     case "analysis_failed":
     case "tailoring_failed":
+    case "cover_letter_failed":
       return "failed";
   }
   return status === 404 ? "jobGone" : "unexpected";

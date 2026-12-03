@@ -972,5 +972,53 @@
       "withoutContact": "Sin contacto",
       "note": "Una vacante cuenta con contacto si hoy tiene al menos uno vinculado."
     }
+  },
+  "CoverLetter": {
+    "title": "Carta de presentación",
+    "intro": "Claude escribe una carta para esta vacante con lo que dicen tu CV y tu nota, sin inventar nada, y te dice de dónde sale cada afirmación.",
+    "note": {
+      "label": "Nota para esta carta (opcional)",
+      "placeholder": "Ej. por qué te interesa la empresa, qué destacar o a quién va dirigida.",
+      "hint": "Claude la usa como dicho por ti. {count}/{max} caracteres."
+    },
+    "language": "Idioma de la carta",
+    "languages": {
+      "es": "Español",
+      "en": "Inglés"
+    },
+    "generate": "Generar",
+    "generateAgain": "Volver a generar",
+    "retry": "Reintentar",
+    "running": "Generando…",
+    "wait": "Puede tardar un minuto.",
+    "sends": "Manda tu CV, tu nota y la descripción a Anthropic.",
+    "failures": {
+      "not_configured": "La carta de presentación no está activada: falta ANTHROPIC_API_KEY en kairo-api/.env.",
+      "cv_missing": "Primero guarda tu CV.",
+      "description_missing": "Esta vacante no tiene descripción.",
+      "refused": "El modelo no quiso escribir esta carta. Revisa la descripción y tu nota, e intenta de nuevo.",
+      "invalid": "La respuesta del modelo no fue una carta válida, así que no se guardó. Intenta de nuevo.",
+      "failed": "La API de Claude falló. Intenta de nuevo en un momento.",
+      "jobGone": "Esa vacante ya no existe.",
+      "unexpected": "Algo salió mal. Intenta de nuevo."
+    },
+    "check": "Revisa que todo sea cierto antes de enviarla. Claude tiene prohibido inventar, pero puede equivocarse.",
+    "changed": {
+      "cv": "Tu CV cambió desde que se generó esta carta.",
+      "description": "La descripción cambió desde que se generó esta carta.",
+      "generateAgain": "Vuelve a generarla para ponerla al día."
+    },
+    "meta": "Generada el <date></date> con {model}.",
+    "edited": "Con tus ediciones.",
+    "writtenIn": {
+      "es": "Escrita en español.",
+      "en": "Escrita en inglés."
+    },
+    "evidence": {
+      "title": "De dónde sale cada afirmación",
+      "asGenerated": "Describe la carta como se generó, antes de tus ediciones.",
+      "none": "La carta no dice nada de ti que haya que respaldar.",
+      "source": "Fuente: {source}"
+    }
   }
 }

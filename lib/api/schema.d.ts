@@ -644,6 +644,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/jobs/{jobId}/cover-letter": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["CoverLettersController_get"];
+        put?: never;
+        post: operations["CoverLettersController_generate"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["CoverLettersController_edit"];
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -3982,6 +3998,300 @@ export interface operations {
             };
             /** @description weeks other than 4, 12 or 26, or a missing or unknown time zone */
             400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    CoverLettersController_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                jobId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        content: {
+                            sender: {
+                                /** @description The name exactly as the CV writes it. */
+                                name: string;
+                                /** @description City and country as the CV writes them; null if the CV has none. */
+                                location: string | null;
+                                /** @description Exactly as in the CV; null if none. */
+                                email: string | null;
+                                /** @description Exactly as in the CV; null if none. */
+                                phone: string | null;
+                                /** @description Only links the CV has. */
+                                links: {
+                                    /** @description Such as "LinkedIn", "GitHub" or "Portfolio". */
+                                    label: string;
+                                    /**
+                                     * Format: uri
+                                     * @description An http or https link exactly as in the CV.
+                                     */
+                                    url: string;
+                                }[];
+                            };
+                            /** @description One line, to the person the note names or to the company team. */
+                            greeting: string;
+                            /** @description Three or four paragraphs, 250 to 400 words in all. */
+                            paragraphs: string[];
+                            /** @description One line before the signature, such as "Best regards,". */
+                            closing: string;
+                        };
+                        /** @description Every statement the letter makes about the person, in the order the letter makes them. */
+                        evidence: {
+                            /** @description A statement the letter makes about the person. */
+                            claim: string;
+                            /** @description Where it comes from: the part of the CV, such as "Acme, first bullet", or "Your note". */
+                            source: string;
+                        }[];
+                        /** @enum {string} */
+                        language: "es" | "en";
+                        note: string | null;
+                        edited: boolean;
+                        model: string;
+                        /** Format: date-time */
+                        createdAt: string;
+                        /** Format: date-time */
+                        updatedAt: string;
+                        cvChanged: boolean;
+                        descriptionChanged: boolean;
+                    };
+                };
+            };
+            /** @description Job not found, or cover_letter_not_found before the first generation */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    CoverLettersController_generate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                jobId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @enum {string} */
+                    language: "es" | "en";
+                    note?: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        content: {
+                            sender: {
+                                /** @description The name exactly as the CV writes it. */
+                                name: string;
+                                /** @description City and country as the CV writes them; null if the CV has none. */
+                                location: string | null;
+                                /** @description Exactly as in the CV; null if none. */
+                                email: string | null;
+                                /** @description Exactly as in the CV; null if none. */
+                                phone: string | null;
+                                /** @description Only links the CV has. */
+                                links: {
+                                    /** @description Such as "LinkedIn", "GitHub" or "Portfolio". */
+                                    label: string;
+                                    /**
+                                     * Format: uri
+                                     * @description An http or https link exactly as in the CV.
+                                     */
+                                    url: string;
+                                }[];
+                            };
+                            /** @description One line, to the person the note names or to the company team. */
+                            greeting: string;
+                            /** @description Three or four paragraphs, 250 to 400 words in all. */
+                            paragraphs: string[];
+                            /** @description One line before the signature, such as "Best regards,". */
+                            closing: string;
+                        };
+                        /** @description Every statement the letter makes about the person, in the order the letter makes them. */
+                        evidence: {
+                            /** @description A statement the letter makes about the person. */
+                            claim: string;
+                            /** @description Where it comes from: the part of the CV, such as "Acme, first bullet", or "Your note". */
+                            source: string;
+                        }[];
+                        /** @enum {string} */
+                        language: "es" | "en";
+                        note: string | null;
+                        edited: boolean;
+                        model: string;
+                        /** Format: date-time */
+                        createdAt: string;
+                        /** Format: date-time */
+                        updatedAt: string;
+                        cvChanged: boolean;
+                        descriptionChanged: boolean;
+                    };
+                };
+            };
+            /** @description cv_missing, description_missing, or invalid fields */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Job not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description cover_letter_refused, cover_letter_invalid or cover_letter_failed */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description ai_not_configured: ANTHROPIC_API_KEY is not set */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    CoverLettersController_edit: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                jobId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    content: {
+                        sender: {
+                            /** @description The name exactly as the CV writes it. */
+                            name: string;
+                            /** @description City and country as the CV writes them; null if the CV has none. */
+                            location: string | null;
+                            /** @description Exactly as in the CV; null if none. */
+                            email: string | null;
+                            /** @description Exactly as in the CV; null if none. */
+                            phone: string | null;
+                            /** @description Only links the CV has. */
+                            links: {
+                                /** @description Such as "LinkedIn", "GitHub" or "Portfolio". */
+                                label: string;
+                                /**
+                                 * Format: uri
+                                 * @description An http or https link exactly as in the CV.
+                                 */
+                                url: string;
+                            }[];
+                        };
+                        /** @description One line, to the person the note names or to the company team. */
+                        greeting: string;
+                        /** @description Three or four paragraphs, 250 to 400 words in all. */
+                        paragraphs: string[];
+                        /** @description One line before the signature, such as "Best regards,". */
+                        closing: string;
+                    };
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        content: {
+                            sender: {
+                                /** @description The name exactly as the CV writes it. */
+                                name: string;
+                                /** @description City and country as the CV writes them; null if the CV has none. */
+                                location: string | null;
+                                /** @description Exactly as in the CV; null if none. */
+                                email: string | null;
+                                /** @description Exactly as in the CV; null if none. */
+                                phone: string | null;
+                                /** @description Only links the CV has. */
+                                links: {
+                                    /** @description Such as "LinkedIn", "GitHub" or "Portfolio". */
+                                    label: string;
+                                    /**
+                                     * Format: uri
+                                     * @description An http or https link exactly as in the CV.
+                                     */
+                                    url: string;
+                                }[];
+                            };
+                            /** @description One line, to the person the note names or to the company team. */
+                            greeting: string;
+                            /** @description Three or four paragraphs, 250 to 400 words in all. */
+                            paragraphs: string[];
+                            /** @description One line before the signature, such as "Best regards,". */
+                            closing: string;
+                        };
+                        /** @description Every statement the letter makes about the person, in the order the letter makes them. */
+                        evidence: {
+                            /** @description A statement the letter makes about the person. */
+                            claim: string;
+                            /** @description Where it comes from: the part of the CV, such as "Acme, first bullet", or "Your note". */
+                            source: string;
+                        }[];
+                        /** @enum {string} */
+                        language: "es" | "en";
+                        note: string | null;
+                        edited: boolean;
+                        model: string;
+                        /** Format: date-time */
+                        createdAt: string;
+                        /** Format: date-time */
+                        updatedAt: string;
+                        cvChanged: boolean;
+                        descriptionChanged: boolean;
+                    };
+                };
+            };
+            /** @description Content that does not pass the schema */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Job not found, or cover_letter_not_found */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };

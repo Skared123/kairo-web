@@ -972,5 +972,53 @@
       "withoutContact": "Without a contact",
       "note": "A job counts as having a contact if at least one is linked to it today."
     }
+  },
+  "CoverLetter": {
+    "title": "Cover letter",
+    "intro": "Claude writes a letter for this job from what your CV and your note say, without inventing anything, and tells you where each claim comes from.",
+    "note": {
+      "label": "Note for this letter (optional)",
+      "placeholder": "E.g. why the company interests you, what to stress, or who will read it.",
+      "hint": "Claude uses it as your own words. {count}/{max} characters."
+    },
+    "language": "Letter language",
+    "languages": {
+      "es": "Spanish",
+      "en": "English"
+    },
+    "generate": "Generate",
+    "generateAgain": "Generate again",
+    "retry": "Try again",
+    "running": "Generating…",
+    "wait": "This can take a minute.",
+    "sends": "Sends your CV, your note and the description to Anthropic.",
+    "failures": {
+      "not_configured": "The cover letter is off: ANTHROPIC_API_KEY is missing in kairo-api/.env.",
+      "cv_missing": "Save your CV first.",
+      "description_missing": "This job has no description.",
+      "refused": "The model declined to write this letter. Check the description and your note, and try again.",
+      "invalid": "The model's answer was not a valid letter, so nothing was saved. Try again.",
+      "failed": "The Claude API failed. Try again in a moment.",
+      "jobGone": "That job no longer exists.",
+      "unexpected": "Something went wrong. Try again."
+    },
+    "check": "Check that everything is true before sending it. Claude must not invent, but it can make mistakes.",
+    "changed": {
+      "cv": "Your CV changed since this letter was made.",
+      "description": "The description changed since this letter was made.",
+      "generateAgain": "Generate it again to bring it up to date."
+    },
+    "meta": "Made on <date></date> with {model}.",
+    "edited": "With your edits.",
+    "writtenIn": {
+      "es": "Written in Spanish.",
+      "en": "Written in English."
+    },
+    "evidence": {
+      "title": "Where each claim comes from",
+      "asGenerated": "It describes the letter as generated, before your edits.",
+      "none": "The letter says nothing about you that needs backing.",
+      "source": "Source: {source}"
+    }
   }
 }
