@@ -26,6 +26,12 @@ test("marks the demo account on every page, and no other account", async ({ page
   await expect(page.getByRole("main").getByText("Acme Robotics").first()).toBeVisible();
   await expect(badge).toBeVisible();
 
+  // Metrics has the seed's history spread over past weeks.
+  await page.getByRole("banner").getByRole("link", { name: "Métricas" }).click();
+  await expect(page.getByRole("table", { name: "Por fuente" })).toBeVisible();
+  const weeks = await page.getByRole("table", { name: "Aplicaciones por semana" }).getByRole("cell").allTextContents();
+  expect(weeks.filter((count) => count !== "0").length).toBeGreaterThanOrEqual(6);
+
   // The admin's own account has no badge.
   await (await openAccountMenu(page)).getByRole("menuitem", { name: "Cerrar sesión" }).click();
   await signIn(page, ADMIN.email, ADMIN.password);
