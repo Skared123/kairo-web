@@ -3,13 +3,15 @@
 The web app of Kairo, a job search companion: track applications, get prepared, and act on the right opportunity in
 time. It talks to [`kairo-api`](https://github.com/Skared123/kairo-api), which holds the product docs and every rule.
 
-> **Status:** v0.7.1. Accounts, with an Account activity page and a notice on Today when the admin reset the password,
-> and a Demo badge on the demo account; the jobs table, capture and edit forms, the job detail with its stages, history,
-> tasks, contacts and AI analysis, and the criteria screen; each job's tailored CV in the Harvard format, editable by
-> sections and saved as a PDF; the contacts list, forms and detail, with their jobs and conversations; the learning list
-> with its status tabs, skill filter and study focus, the item forms and the skills screen; the My CV screen; and Today,
-> the home page, with the study focus and the tasks and follow-ups of jobs and contacts by the browser's day. In Spanish
-> and English. The product idea and roadmap are in `kairo-api/docs/IDEA.md`.
+> **Status:** v0.8 Radar. Accounts, with an Account activity page and a notice on Today when the admin reset the
+> password, and a Demo badge on the demo account; the jobs table, capture and edit forms, the job detail with its
+> stages, history, tasks, contacts and AI analysis, and the criteria screen; each job's tailored CV in the Harvard
+> format, editable by sections and saved as a PDF; the contacts list, forms and detail, with their jobs and
+> conversations; the learning list with its status tabs, skill filter and study focus, the item forms and the skills
+> screen; the My CV screen; the Radar, with its inbox of new postings from the target companies' job boards, Check
+> now, the companies and the filter; and Today, the home page, with the study focus and the tasks and follow-ups of
+> jobs and contacts by the browser's day, and the Radar's new postings. In Spanish and English. The product idea and
+> roadmap are in `kairo-api/docs/IDEA.md`.
 
 ## Stack
 
@@ -53,6 +55,8 @@ admin account; after that, the admin creates every other account from **Admin**.
   A reset you have not seen yet also shows a notice on Today, until you click **Got it**.
 - **A demo account.** `pnpm seed:demo` in `kairo-api` creates one with fictional data, to try the app without typing
   any; it shows a **Demo** badge in the header.
+- **The Radar.** Paste a company's careers page on Greenhouse, Lever or Ashby, set the filter, and the API checks
+  every day; new postings wait in the inbox until you add them to your jobs or dismiss them.
 - **A tailored CV as a PDF.** **Download PDF** opens the print dialog: choose **Save as PDF**. The page prints the CV
   alone on a US Letter page; if the browser adds the address or the date, turn off its headers and footers there.
 
@@ -81,7 +85,9 @@ running `pnpm dev` and API are never touched:
   `kairo-api/.env`);
 - a production build of this app on port 3100, built into `.next-e2e`;
 - for the AI analysis, a fake Claude API on port 4199 (`e2e/fake-anthropic.ts`): the test API gets a fake key and
-  that address, so no test ever calls Claude.
+  that address, so no test ever calls Claude;
+- for the Radar, fake job boards on port 4198 (`e2e/fake-job-boards.ts`), with the daily check off, so no test reads
+  a real board.
 
 Each test starts from an empty `kairo_test`, and the tests refuse any database whose name does not end in `_test`.
 The database container must be up (`pnpm db:up` in `kairo-api`). The first time, download the browser Playwright uses:
@@ -98,7 +104,7 @@ After a failure, `pnpm exec playwright show-report` opens the report with a trac
 app/[locale]/
   (auth)/      first-run setup and sign-in
   (app)/       pages that need a session: Today (the home page), jobs, contacts, learning, skills, criteria,
-               cv, jobs/[id]/cv (the tailored CV), password, account/activity, admin/users
+               cv, jobs/[id]/cv (the tailored CV), radar, password, account/activity, admin/users
 components/    shared components; components/ui holds the shadcn/ui ones
 i18n/          languages, navigation helpers and message loading
 messages/      every UI string, in es.json and en.json
