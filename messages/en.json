@@ -574,6 +574,10 @@
     "focus": {
       "title": "Your study focus",
       "link": "Go to learning"
+    },
+    "radar": {
+      "found": "The Radar found {count, plural, one {# new posting} other {# new postings}}.",
+      "link": "See the inbox"
     }
   },
   "Tasks": {
@@ -892,6 +896,33 @@
       "save": "Save filter",
       "saving": "Saving…",
       "saved": "Saved"
+    },
+    "inbox": {
+      "title": "Inbox",
+      "description": "What the Radar found that passed your filter.",
+      "empty": "No new postings.",
+      "noSources": "Add a company below so the Radar starts checking.",
+      "found": "Found on <date></date>",
+      "remote": "Remote",
+      "closed": "No longer published",
+      "alreadyInJobs": "Already in your jobs",
+      "open": "{title} (opens the posting)",
+      "add": "Add to jobs",
+      "adding": "Adding…",
+      "dismiss": "Dismiss",
+      "dismissing": "Dismissing…",
+      "added": "You added {company} · {title} to your jobs.",
+      "seeJob": "See the job",
+      "duplicates": "It looks like jobs you already have; check whether it is the same one:"
+    },
+    "check": {
+      "button": "Check now",
+      "checking": "Checking…",
+      "lastRun": "Last checked: <date></date>",
+      "never": "Not checked yet.",
+      "summary": "Checked {checked, plural, one {# company} other {# companies}}: {found, plural, =0 {nothing new} one {# new posting} other {# new postings}}.",
+      "failed": "{failed, plural, one {# company did not answer} other {# companies did not answer}}; see its error below.",
+      "running": "A check is already running. Wait for it to finish."
     }
   }
 }

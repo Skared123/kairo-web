@@ -175,3 +175,167 @@ test("never shows another user's companies or filter", async ({ page, api }) => 
   await page.goto("/es/radar");
   await expect(page.getByRole("list", { name: "Empresas" })).toContainText("globex");
 });
+
+/** A Lever board answer with these postings: `[id, title, workplaceType]`, in Remote, LATAM. */
+const lever = (...jobs: [string, string, string?][]) =>
+  jobs.map(([id, text, workplaceType]) => ({
+    id,
+    text,
+    hostedUrl: `https://jobs.lever.co/globex/${id}`,
+    categories: { location: "Remote, LATAM", team: "Payments" },
+    workplaceType: workplaceType ?? "unspecified",
+  }));
+
+test.describe("inbox", () => {
+  test("checks now, and lists what the Radar found", async ({ page, api }) => {
+    await api.setupAdmin();
+    boards.answer("lever", "globex", []);
+    await api.addRadarSource("https://jobs.lever.co/globex");
+    await signIn(page, ADMIN.email, ADMIN.password);
+    await page.goto("/es/radar");
+    await expect(page.getByText("No hay vacantes nuevas.")).toBeVisible();
+    await expect(page.getByText("Todavía no revisa.")).toBeVisible();
+
+    boards.answer("lever", "globex", lever(["a1", "Backend Engineer", "remote"], ["b2", "Data Engineer"]));
+    await page.getByRole("button", { name: "Revisar ahora" }).click();
+    await expect(page.getByRole("status")).toHaveText("Revisó 1 empresa: 2 vacantes nuevas.");
+    await expect(page.getByText(/^Última revisión: .+/)).toBeVisible();
+
+    const inbox = page.getByRole("list", { name: "Bandeja" });
+    await expect(inbox.getByRole("listitem")).toHaveCount(2);
+    const backend = inbox.getByRole("listitem").filter({ hasText: "Backend Engineer" });
+    await expect(backend).toContainText("globex · Remote, LATAM · Payments");
+    await expect(backend).toContainText("Remota");
+    await expect(backend).toContainText(/Encontrada el .+/);
+    await expect(backend.getByRole("link", { name: "Backend Engineer (abre la publicación)" })).toHaveAttribute(
+      "href",
+      "https://jobs.lever.co/globex/a1",
+    );
+    await expect(inbox.getByRole("listitem").filter({ hasText: "Data Engineer" })).not.toContainText("Remota");
+  });
+
+  test("adds a posting to the jobs, and dismisses another for good", async ({ page, api }) => {
+    await api.setupAdmin();
+    boards.answer("lever", "globex", lever(["a1", "Backend Engineer", "remote"], ["b2", "Data Engineer"]));
+    await api.addRadarSource("https://jobs.lever.co/globex");
+    await api.checkRadar();
+    await signIn(page, ADMIN.email, ADMIN.password);
+    await page.goto("/es/radar");
+
+    const inbox = page.getByRole("list", { name: "Bandeja" });
+    const line = (title: string) => inbox.getByRole("listitem").filter({ hasText: title });
+    await line("Data Engineer").getByRole("button", { name: "Descartar" }).click();
+    await expect(line("Data Engineer")).toHaveCount(0);
+
+    await line("Backend Engineer").getByRole("button", { name: "Agregar a vacantes" }).click();
+    const notice = page.getByRole("status");
+    await expect(notice).toContainText("Agregaste globex · Backend Engineer a tus vacantes.");
+    await expect(page.getByText("No hay vacantes nuevas.")).toBeVisible();
+
+    await notice.getByRole("link", { name: "Ver vacante" }).click();
+    await expect(page.getByRole("heading", { name: "Backend Engineer" })).toBeVisible();
+    await expect(page.getByRole("main")).toContainText("Radar");
+    await expect(page.getByRole("main")).toContainText("Por revisar");
+
+    // A dismissed posting never comes back, even when its board still lists it, and never became a job.
+    await api.checkRadar();
+    await page.goto("/es/radar");
+    await expect(page.getByText("No hay vacantes nuevas.")).toBeVisible();
+    await page.goto("/es/jobs");
+    await expect(page.getByRole("main")).toContainText("Backend Engineer");
+    await expect(page.getByRole("main")).not.toContainText("Data Engineer");
+  });
+
+  test("warns about a job that may be the same posting", async ({ page, api }) => {
+    await api.setupAdmin();
+    await api.createJob({ company: "Globex", title: "Backend Engineer", url: "https://globex.example/careers/1" });
+    boards.answer("lever", "globex", lever(["a1", "Backend Engineer"]));
+    await api.addRadarSource("https://jobs.lever.co/globex");
+    await api.checkRadar();
+    await signIn(page, ADMIN.email, ADMIN.password);
+    await page.goto("/es/radar");
+
+    await page.getByRole("button", { name: "Agregar a vacantes" }).click();
+    const notice = page.getByRole("status");
+    await expect(notice).toContainText("Se parece a vacantes que ya tienes");
+    await expect(notice.getByRole("link", { name: "Globex · Backend Engineer" })).toBeVisible();
+  });
+
+  test("says which postings are already among the jobs or no longer published", async ({ page, api }) => {
+    await api.setupAdmin();
+    boards.answer("lever", "globex", lever(["a1", "Backend Engineer"], ["b2", "Data Engineer"]));
+    await api.addRadarSource("https://jobs.lever.co/globex");
+    await api.checkRadar();
+    await api.createJob({ company: "Globex", title: "Backend", url: "https://jobs.lever.co/globex/a1" });
+    boards.answer("lever", "globex", lever(["a1", "Backend Engineer"]));
+    await api.checkRadar();
+    await signIn(page, ADMIN.email, ADMIN.password);
+    await page.goto("/es/radar");
+
+    const inbox = page.getByRole("list", { name: "Bandeja" });
+    await expect(inbox.getByRole("listitem").filter({ hasText: "Backend Engineer" })).toContainText(
+      "Ya está en tus vacantes",
+    );
+    await expect(inbox.getByRole("listitem").filter({ hasText: "Data Engineer" })).toContainText("Ya no está publicada");
+  });
+
+  test("says when a company did not answer, or a check is already running", async ({ page, api }) => {
+    await api.setupAdmin();
+    boards.answer("lever", "globex", []);
+    await api.addRadarSource("https://jobs.lever.co/globex");
+    boards.answerRaw("lever", "globex", 503, "down");
+    await signIn(page, ADMIN.email, ADMIN.password);
+    await page.goto("/es/radar");
+
+    await page.getByRole("button", { name: "Revisar ahora" }).click();
+    await expect(page.getByRole("status")).toHaveText(
+      "Revisó 1 empresa: nada nuevo. 1 empresa no respondió; mira su error abajo.",
+    );
+
+    await page.route("**/api/radar/check", (route) =>
+      route.fulfill({ status: 409, contentType: "application/json", body: '{"error":"radar_check_running"}' }),
+    );
+    await page.getByRole("button", { name: "Revisar ahora" }).click();
+    await expect(page.getByText("Ya hay una revisión en curso. Espera a que termine.")).toBeVisible();
+  });
+
+  test("asks for a company first when there are none", async ({ page, api }) => {
+    await api.setupAdmin();
+    await signIn(page, ADMIN.email, ADMIN.password);
+    await page.goto("/es/radar");
+    await expect(page.getByText("Agrega una empresa abajo para que el Radar empiece a revisar.")).toBeVisible();
+  });
+
+  test("tells Today how many new postings wait, and leads to the inbox", async ({ page, api }) => {
+    await api.setupAdmin();
+    await signIn(page, ADMIN.email, ADMIN.password);
+    await expect(page.getByText(`Hola, ${ADMIN.name}.`)).toBeVisible();
+    await expect(page.getByText(/El Radar encontró/)).toHaveCount(0);
+
+    boards.answer("lever", "globex", lever(["a1", "Backend Engineer"], ["b2", "Data Engineer"]));
+    await api.addRadarSource("https://jobs.lever.co/globex");
+    await api.checkRadar();
+    await page.reload();
+    await expect(page.getByText("El Radar encontró 2 vacantes nuevas.")).toBeVisible();
+    await page.getByRole("link", { name: "Ver bandeja" }).click();
+    await expect(page).toHaveURL(/\/es\/radar$/);
+    await expect(page.getByRole("list", { name: "Bandeja" }).getByRole("listitem")).toHaveCount(2);
+  });
+
+  test("speaks English too", async ({ page, api }) => {
+    await api.setupAdmin();
+    boards.answer("lever", "globex", lever(["a1", "Backend Engineer", "remote"]));
+    await api.addRadarSource("https://jobs.lever.co/globex");
+    await signIn(page, ADMIN.email, ADMIN.password);
+    await page.goto("/en/radar");
+
+    await page.getByRole("button", { name: "Check now" }).click();
+    await expect(page.getByRole("status")).toHaveText("Checked 1 company: 1 new posting.");
+    await expect(page.getByRole("list", { name: "Inbox" })).toContainText("Remote");
+    await page.getByRole("button", { name: "Add to jobs" }).click();
+    // The summary of the check stays above the notice of the job just added.
+    await expect(page.getByRole("status").filter({ hasText: "You added" })).toHaveText(
+      /You added globex · Backend Engineer to your jobs\./,
+    );
+  });
+});

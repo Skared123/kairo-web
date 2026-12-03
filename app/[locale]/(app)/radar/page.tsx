@@ -1,14 +1,16 @@
 import { getTranslations } from "next-intl/server";
 import { Suspense, useId, type ReactNode } from "react";
 import { AddSourceForm } from "@/components/radar/add-source-form";
+import { CheckNow } from "@/components/radar/check-now";
 import { FilterForm } from "@/components/radar/filter-form";
+import { Inbox } from "@/components/radar/inbox";
 import { SourceList } from "@/components/radar/source-list";
-import { getRadarSettings, getRadarSources } from "@/lib/api/radar";
+import { getRadarInbox, getRadarSettings, getRadarSources } from "@/lib/api/radar";
 import { requireUser } from "@/lib/auth";
 
 /**
- * The Radar (docs/design/v0.8-radar.md): the companies it watches on their public job boards, and the filter for what
- * reaches its inbox.
+ * The Radar (docs/design/v0.8-radar.md): its inbox of new postings and Check now, the companies it watches on their
+ * public job boards, and the filter for what reaches the inbox.
  */
 export default async function RadarPage() {
   const t = await getTranslations("Radar");
@@ -18,7 +20,7 @@ export default async function RadarPage() {
         <h1 className="text-2xl font-semibold tracking-tight">{t("title")}</h1>
         <p className="text-sm text-muted-foreground">{t("description")}</p>
       </div>
-      {/* The companies and the filter come from the session: request-time data. */}
+      {/* The inbox, the companies and the filter come from the session: request-time data. */}
       <Suspense fallback={null}>
         <LoadedRadar />
       </Suspense>
@@ -28,9 +30,18 @@ export default async function RadarPage() {
 
 async function LoadedRadar() {
   await requireUser();
-  const [t, sources, settings] = await Promise.all([getTranslations("Radar"), getRadarSources(), getRadarSettings()]);
+  const [t, sources, settings, postings] = await Promise.all([
+    getTranslations("Radar"),
+    getRadarSources(),
+    getRadarSettings(),
+    getRadarInbox(),
+  ]);
   return (
     <>
+      <Section title={t("inbox.title")} description={t("inbox.description")}>
+        <CheckNow lastRunAt={settings.lastRunAt} />
+        <Inbox postings={postings} hasSources={sources.length > 0} />
+      </Section>
       <Section title={t("companies.title")} description={t("companies.description")}>
         <AddSourceForm />
         <SourceList sources={sources} />

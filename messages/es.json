@@ -574,6 +574,10 @@
     "focus": {
       "title": "Tu foco de estudio",
       "link": "Ir a aprendizaje"
+    },
+    "radar": {
+      "found": "El Radar encontró {count, plural, one {# vacante nueva} other {# vacantes nuevas}}.",
+      "link": "Ver bandeja"
     }
   },
   "Tasks": {
@@ -892,6 +896,33 @@
       "save": "Guardar filtro",
       "saving": "Guardando…",
       "saved": "Guardado"
+    },
+    "inbox": {
+      "title": "Bandeja",
+      "description": "Lo nuevo que encontró el Radar y pasó tu filtro.",
+      "empty": "No hay vacantes nuevas.",
+      "noSources": "Agrega una empresa abajo para que el Radar empiece a revisar.",
+      "found": "Encontrada el <date></date>",
+      "remote": "Remota",
+      "closed": "Ya no está publicada",
+      "alreadyInJobs": "Ya está en tus vacantes",
+      "open": "{title} (abre la publicación)",
+      "add": "Agregar a vacantes",
+      "adding": "Agregando…",
+      "dismiss": "Descartar",
+      "dismissing": "Descartando…",
+      "added": "Agregaste {company} · {title} a tus vacantes.",
+      "seeJob": "Ver vacante",
+      "duplicates": "Se parece a vacantes que ya tienes; revisa si es la misma:"
+    },
+    "check": {
+      "button": "Revisar ahora",
+      "checking": "Revisando…",
+      "lastRun": "Última revisión: <date></date>",
+      "never": "Todavía no revisa.",
+      "summary": "Revisó {checked, plural, one {# empresa} other {# empresas}}: {found, plural, =0 {nada nuevo} one {# vacante nueva} other {# vacantes nuevas}}.",
+      "failed": "{failed, plural, one {# empresa no respondió} other {# empresas no respondieron}}; mira su error abajo.",
+      "running": "Ya hay una revisión en curso. Espera a que termine."
     }
   }
 }

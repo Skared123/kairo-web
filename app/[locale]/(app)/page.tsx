@@ -1,6 +1,7 @@
 import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 import { ResetNotice } from "@/components/account-activity/reset-notice";
+import { RadarLine } from "@/components/radar/radar-line";
 import { toJobOptions } from "@/components/tasks/job-option";
 import { unseenResets } from "@/lib/account-activity";
 import { getAccountActivity } from "@/lib/api/account-activity";
@@ -36,6 +37,8 @@ async function TodayContent() {
       </div>
       {/* Resets by the admin the user has not dismissed (API decision 055). */}
       <ResetNotice resets={unseenResets(activity)} />
+      {/* New postings the Radar found (API decision 059). */}
+      <RadarLine count={today.radarNew} />
       <TodayView data={today} jobs={toJobOptions(jobs)} />
     </>
   );
