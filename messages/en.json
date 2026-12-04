@@ -443,7 +443,15 @@
       "moveMenu": "Move {card}",
       "moveTo": "Move to",
       "moved": "{card}, moved to {stage}.",
-      "moveFailed": "Could not move {card}. Try again."
+      "moveFailed": "Could not move {card}. Try again.",
+      "drag": {
+        "handle": "Drag {card}",
+        "instructions": "To move the job, press Space, use the arrow keys to take it to another column, and press Space again to drop it. Escape cancels.",
+        "picked": "Picked up {card}.",
+        "over": "{card}, over {stage}.",
+        "canceled": "Moving {card} was canceled.",
+        "stayed": "{card} stayed in {stage}."
+      }
     }
   },
   "JobForm": {

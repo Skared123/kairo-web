@@ -443,7 +443,15 @@
       "moveMenu": "Mover {card}",
       "moveTo": "Mover a",
       "moved": "{card}, movida a {stage}.",
-      "moveFailed": "No se pudo mover {card}. Intenta de nuevo."
+      "moveFailed": "No se pudo mover {card}. Intenta de nuevo.",
+      "drag": {
+        "handle": "Arrastrar {card}",
+        "instructions": "Para mover la vacante, presiona Espacio, usa las flechas para llevarla a otra columna y presiona Espacio otra vez para soltarla. Escape cancela.",
+        "picked": "Tomaste {card}.",
+        "over": "{card}, sobre {stage}.",
+        "canceled": "Cancelaste el movimiento de {card}.",
+        "stayed": "{card} se quedó en {stage}."
+      }
     }
   },
   "JobForm": {

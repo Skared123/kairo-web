@@ -147,6 +147,137 @@ test.describe("moving with the menu", () => {
   });
 });
 
+test.describe("dragging", () => {
+  /** The middle of an element on screen. */
+  async function middle(locator: import("@playwright/test").Locator) {
+    const box = (await locator.boundingBox())!;
+    return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+  }
+
+  /** Drags a card by its handle with the mouse and drops it on `target`, in small steps as a hand would. */
+  async function drag(page: Page, card: string, target: import("@playwright/test").Locator) {
+    const from = await middle(board(page).getByRole("button", { name: `Arrastrar ${card}` }));
+    await page.mouse.move(from.x, from.y);
+    await page.mouse.down();
+    await page.mouse.move(from.x + 10, from.y + 10, { steps: 5 });
+    const to = await middle(target);
+    await page.mouse.move(to.x, to.y, { steps: 20 });
+    await page.mouse.up();
+  }
+
+  test.use({ viewport: { width: 1280, height: 800 } });
+
+  test("drags a card onto another column with the mouse", async ({ page, api }) => {
+    await api.setupAdmin();
+    await someJobs(api);
+    await signIn(page, ADMIN.email, ADMIN.password);
+    await page.goto("/es/jobs?view=board");
+
+    await drag(page, "Globex · Fullstack Developer", column(page, "Entrevistas"));
+    await expect(column(page, "Entrevistas")).toContainText("Globex");
+    await expect(column(page, "Aplicada").getByRole("article")).toHaveCount(1);
+    await expect(page.getByRole("status").filter({ hasText: "movida" })).toHaveText(
+      "Globex · Fullstack Developer, movida a Entrevistas.",
+    );
+    await page.reload();
+    await expect(column(page, "Entrevistas")).toContainText("Globex");
+  });
+
+  test("drops a card on a folded closed stage", async ({ page, api }) => {
+    await api.setupAdmin();
+    await someJobs(api);
+    await signIn(page, ADMIN.email, ADMIN.password);
+    await page.goto("/es/jobs?view=board");
+
+    await drag(page, "Contoso · Staff Engineer", board(page).getByRole("button", { name: /^Mostrar Aceptada/ }));
+    await expect(board(page).getByRole("button", { name: "Mostrar Aceptada, 1 vacante" })).toBeVisible();
+    await expect(column(page, "Oferta")).toContainText("Sin vacantes");
+  });
+
+  test("moves a card with the keyboard, says so in Spanish, and Escape puts it back", async ({ page, api }) => {
+    await api.setupAdmin();
+    await someJobs(api);
+    await signIn(page, ADMIN.email, ADMIN.password);
+    await page.goto("/es/jobs?view=board");
+    const handle = board(page).getByRole("button", { name: "Arrastrar Acme Robotics · Backend Engineer" });
+    await expect(handle).toHaveAttribute("aria-roledescription", "draggable");
+
+    // Picked up, one column across, then canceled: it stays.
+    await handle.focus();
+    await page.keyboard.press("Space");
+    await expect(page.getByText("Tomaste Acme Robotics · Backend Engineer.")).toBeAttached();
+    await page.keyboard.press("ArrowRight");
+    await expect(page.getByText("Acme Robotics · Backend Engineer, sobre Por aplicar.")).toBeAttached();
+    await page.keyboard.press("Escape");
+    await expect(page.getByText("Cancelaste el movimiento de Acme Robotics · Backend Engineer.")).toBeAttached();
+    await expect(column(page, "Por revisar")).toContainText("Acme Robotics");
+    // dnd-kit marks a card while it flies back; a new pick-up waits until it has landed.
+    await expect(page.locator("[data-dnd-dragging], [data-dnd-dropping]")).toHaveCount(0);
+
+    // Picked up, one column across, dropped.
+    await handle.focus();
+    await page.keyboard.press("Space");
+    await expect(page.getByText("Tomaste Acme Robotics · Backend Engineer.")).toBeAttached();
+    await page.keyboard.press("ArrowRight");
+    // Dropped once it is over the next column, as someone listening to the announcements would.
+    await expect(page.getByText("Acme Robotics · Backend Engineer, sobre Por aplicar.")).toBeAttached();
+    await page.keyboard.press("Space");
+    await expect(column(page, "Por aplicar")).toContainText("Acme Robotics");
+    await expect(page.getByRole("status").filter({ hasText: "movida" })).toHaveText(
+      "Acme Robotics · Backend Engineer, movida a Por aplicar.",
+    );
+  });
+
+  test("puts a dragged card back when the API refuses the move", async ({ page, api }) => {
+    await api.setupAdmin();
+    await someJobs(api);
+    await signIn(page, ADMIN.email, ADMIN.password);
+    await page.goto("/es/jobs?view=board");
+    await page.route("**/api/jobs/*/status", (route) => route.fulfill({ status: 500, body: "" }));
+
+    await drag(page, "Globex · Fullstack Developer", column(page, "Oferta"));
+    await expect(board(page).getByRole("alert")).toHaveText(
+      "No se pudo mover Globex · Fullstack Developer. Intenta de nuevo.",
+    );
+    await expect(column(page, "Aplicada")).toContainText("Globex");
+  });
+});
+
+test.describe("dragging on a phone", () => {
+  test.use({ viewport: { width: 375, height: 812 }, hasTouch: true, isMobile: true });
+
+  test("drags a card with a finger by its handle", async ({ page, api }) => {
+    await api.setupAdmin();
+    await api.createJob({ company: "Acme Robotics", title: "Backend Engineer" });
+    await signIn(page, ADMIN.email, ADMIN.password);
+    await page.goto("/es/jobs?view=board");
+
+    // A real touch, as Chromium gets it from a screen: Playwright's own touchscreen only taps.
+    const cdp = await page.context().newCDPSession(page);
+    const point = async (locator: import("@playwright/test").Locator) => {
+      const box = (await locator.boundingBox())!;
+      return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+    };
+    const from = await point(board(page).getByRole("button", { name: "Arrastrar Acme Robotics · Backend Engineer" }));
+    // The next column shows at the right edge of the screen.
+    const box = (await column(page, "Por aplicar").boundingBox())!;
+    const to = { x: Math.min(box.x + 40, 360), y: box.y + 40 };
+    await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [from] });
+    // A short press first: a finger that moves at once is scrolling, not dragging.
+    await page.waitForTimeout(400);
+    for (let step = 1; step <= 20; step++) {
+      const at = { x: from.x + ((to.x - from.x) * step) / 20, y: from.y + ((to.y - from.y) * step) / 20 };
+      await cdp.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [at] });
+    }
+    await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+
+    await expect(page.getByRole("status").filter({ hasText: "movida" })).toHaveText(
+      "Acme Robotics · Backend Engineer, movida a Por aplicar.",
+    );
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
+  });
+});
+
 test("leads from a card to its job", async ({ page, api }) => {
   await api.setupAdmin();
   await someJobs(api);
