@@ -79,7 +79,7 @@ admin account; after that, the admin creates every other account from **Admin**.
 | `pnpm dev` | Development server with Turbopack |
 | `pnpm build` / `pnpm start` | Production build, and serving it |
 | `pnpm lint` | ESLint with the Next.js rules |
-| `pnpm typecheck` | Type-checks the app and the tests |
+| `pnpm typecheck` | Generates the Next.js route types, then type-checks the app and the tests |
 | `pnpm format` | Formats the code and the tests with Prettier, at 120 columns; `pnpm format:check` only checks |
 | `pnpm test` | Unit tests (Vitest) |
 | `pnpm test:e2e` | End-to-end tests (Playwright), see below |
