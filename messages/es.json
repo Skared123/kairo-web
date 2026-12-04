@@ -429,7 +429,18 @@
       "not_comparable": "no comparable"
     },
     "new": "Nueva vacante",
-    "criteriaLink": "Criterios"
+    "criteriaLink": "Criterios",
+    "view": {
+      "label": "Vista",
+      "table": "Tabla",
+      "board": "Tablero"
+    },
+    "board": {
+      "empty": "Sin vacantes",
+      "fold": "Plegar {stage}",
+      "unfold": "Mostrar {stage}, {count, plural, one {# vacante} other {# vacantes}}",
+      "followUp": "Seguimiento: {day}"
+    }
   },
   "JobForm": {
     "newTitle": "Nueva vacante",

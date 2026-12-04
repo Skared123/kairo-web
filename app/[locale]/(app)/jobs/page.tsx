@@ -1,7 +1,8 @@
-import { Plus, SlidersHorizontal } from "lucide-react";
+import { Columns3, Plus, SlidersHorizontal, Table2 } from "lucide-react";
 import { getLocale, getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 import { CriteriaBadges } from "@/components/criteria-badges";
+import { JobsBoard } from "@/components/jobs-board/jobs-board";
 import { JobStatusBadge } from "@/components/job-status-badge";
 import { SearchBox } from "@/components/search-box";
 import { Button } from "@/components/ui/button";
@@ -11,11 +12,15 @@ import { listJobs, type JobFilters } from "@/lib/api/jobs";
 import { JOB_STATUSES, type JobSort, type JobStatus } from "@/lib/api/types";
 import { requireUser } from "@/lib/auth";
 import { formatDay } from "@/lib/format-day";
+import { boardColumns } from "@/lib/jobs-board";
 import { cn } from "@/lib/utils";
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 
-/** The user's jobs: a tab per stage, search and sorting (API decision 030). */
+/**
+ * The user's jobs, as a table with a tab per stage (API decision 030) or as a board with a column per stage (decisions
+ * 074 to 076), both with search and sorting.
+ */
 export default async function JobsPage({ searchParams }: { searchParams: SearchParams }) {
   const t = await getTranslations("Jobs");
   return (
@@ -48,6 +53,14 @@ export default async function JobsPage({ searchParams }: { searchParams: SearchP
   );
 }
 
+type View = "table" | "board";
+
+/** The view in the URL: the board with `?view=board`, the table otherwise (API decision 074). */
+function toView(params: Awaited<SearchParams>): View {
+  const view = Array.isArray(params.view) ? params.view[0] : params.view;
+  return view === "board" ? "board" : "table";
+}
+
 /** Reads only the filters the API understands, and ignores anything else in the URL. */
 function toFilters(params: Awaited<SearchParams>): JobFilters {
   const one = (value: string | string[] | undefined) => (Array.isArray(value) ? value[0] : value);
@@ -62,20 +75,28 @@ function toFilters(params: Awaited<SearchParams>): JobFilters {
 
 async function JobsView({ searchParams }: { searchParams: SearchParams }) {
   await requireUser();
-  const [t, locale, filters] = await Promise.all([getTranslations("Jobs"), getLocale(), searchParams.then(toFilters)]);
+  const [t, locale, params] = await Promise.all([getTranslations("Jobs"), getLocale(), searchParams]);
+  const view = toView(params);
+  // The board shows every stage at once: its columns are the stages, so the table's stage tab does not apply.
+  const filters = view === "board" ? { ...toFilters(params), status: undefined } : toFilters(params);
+  // What every link and the search keep: the filters, and the view when it is the board.
+  const query = { ...filters, view: view === "board" ? "board" : undefined };
   const jobs = await listJobs(filters);
 
   return (
     <div className="flex flex-col gap-4">
-      <StageTabs filters={filters} />
+      <ViewSwitch filters={filters} view={view} />
+      {view === "table" && <StageTabs filters={filters} />}
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <SearchBox pathname="/jobs" query={filters} label={t("search.label")} submitLabel={t("search.submit")} />
-        <SortLinks filters={filters} />
+        <SearchBox pathname="/jobs" query={query} label={t("search.label")} submitLabel={t("search.submit")} />
+        <SortLinks query={query} current={filters.sort} />
       </div>
       {jobs.length === 0 ? (
         <p className="py-12 text-center text-sm text-muted-foreground">
           {filters.status || filters.q ? t("empty.filtered") : t("empty.none")}
         </p>
+      ) : view === "board" ? (
+        <JobsBoard columns={boardColumns(jobs)} />
       ) : (
         <Table>
           <TableHeader>
@@ -151,7 +172,36 @@ async function StageTabs({ filters }: { filters: JobFilters }) {
   );
 }
 
-async function SortLinks({ filters }: { filters: JobFilters }) {
+/** Table or board, each keeping the search and the sorting; the stage tab stays with the table. */
+async function ViewSwitch({ filters, view }: { filters: JobFilters; view: View }) {
+  const t = await getTranslations("Jobs.view");
+  const options = [
+    { view: "table", label: t("table"), icon: Table2, query: { ...filters } },
+    { view: "board", label: t("board"), icon: Columns3, query: { q: filters.q, sort: filters.sort, view: "board" } },
+  ] as const;
+  return (
+    <nav aria-label={t("label")} className="flex gap-1 self-start rounded-lg border p-1">
+      {options.map(({ view: option, label, icon: Icon, query }) => (
+        <Link
+          key={option}
+          href={{ pathname: "/jobs", query }}
+          aria-current={view === option ? "page" : undefined}
+          className={cn(
+            "flex items-center gap-1.5 rounded-md px-3 py-1 text-sm transition-colors",
+            view === option
+              ? "bg-secondary font-medium text-secondary-foreground"
+              : "text-muted-foreground hover:bg-muted",
+          )}
+        >
+          <Icon className="size-4" aria-hidden />
+          {label}
+        </Link>
+      ))}
+    </nav>
+  );
+}
+
+async function SortLinks({ query, current }: { query: JobFilters & { view?: string }; current: JobSort | undefined }) {
   const t = await getTranslations("Jobs.sort");
   const options: { sort: JobSort | undefined; label: string }[] = [
     { sort: undefined, label: t("updated") },
@@ -161,11 +211,11 @@ async function SortLinks({ filters }: { filters: JobFilters }) {
     <div className="flex items-center gap-2 text-sm">
       <span className="text-muted-foreground">{t("label")}</span>
       {options.map(({ sort, label }) => {
-        const active = filters.sort === sort;
+        const active = current === sort;
         return (
           <Link
             key={sort ?? "updated"}
-            href={{ pathname: "/jobs", query: { ...filters, sort } }}
+            href={{ pathname: "/jobs", query: { ...query, sort } }}
             aria-current={active ? "true" : undefined}
             className={cn("rounded-md px-2 py-1", active ? "bg-secondary font-medium" : "hover:bg-muted")}
           >

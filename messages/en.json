@@ -429,7 +429,18 @@
       "not_comparable": "not comparable"
     },
     "new": "New job",
-    "criteriaLink": "Criteria"
+    "criteriaLink": "Criteria",
+    "view": {
+      "label": "View",
+      "table": "Table",
+      "board": "Board"
+    },
+    "board": {
+      "empty": "No jobs",
+      "fold": "Fold {stage}",
+      "unfold": "Show {stage}, {count, plural, one {# job} other {# jobs}}",
+      "followUp": "Follow-up: {day}"
+    }
   },
   "JobForm": {
     "newTitle": "New job",
