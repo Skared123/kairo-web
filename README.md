@@ -3,17 +3,17 @@
 The web app of Kairo, a job search companion: track applications, get prepared, and act on the right opportunity in
 time. It talks to [`kairo-api`](https://github.com/Skared123/kairo-api), which holds the product docs and every rule.
 
-> **Status:** v0.10 Cover letters. Accounts, with an Account activity page and a notice on Today when the admin reset
-> the password, and a Demo badge on the demo account; the jobs table, capture and edit forms, the job detail with its
-> stages, history, tasks, contacts and AI analysis, and the criteria screen; each job's tailored CV in the Harvard
-> format, editable by sections and saved as a PDF; each job's cover letter, written from the CV and an optional note,
-> with where each claim comes from, editable, copied as text or saved as a PDF; the contacts list, forms and detail,
-> with their jobs and conversations; the learning list with its status tabs, skill filter and study focus, the item
-> forms and the skills screen; the My CV screen; the Radar, with its inbox of new postings from the target companies'
-> job boards, Check now, the companies and the filter; Metrics, with the applications per week as bars, the response
-> rate and the results by source and with or without a contact, for the last 4, 12 or 26 weeks; and Today, the home
-> page, with the study focus and the tasks and follow-ups of jobs and contacts by the browser's day, and the Radar's new
-> postings. In Spanish and English. The product idea and roadmap are in `kairo-api/docs/IDEA.md`.
+> **Status:** v0.10.1. Accounts, with an Account activity page and a notice on Today when the admin reset the password,
+> and a Demo badge on the demo account; the jobs table, capture and edit forms, the job detail with its stages, history,
+> tasks, contacts and AI analysis, and the criteria screen; each job's tailored CV in the Harvard format, editable by
+> sections and saved as a PDF; each job's cover letter, written from the CV and an optional note, with where each claim
+> comes from, editable, copied as text or saved as a PDF; the contacts list, forms and detail, with their jobs and
+> conversations; the learning list with its status tabs, skill filter and study focus, the item forms and the skills
+> screen; the My CV screen; the Radar, with its inbox of new postings from the target companies' job boards, Check now,
+> the companies and the filter; Metrics, with the applications per week as bars, the response rate and the results by
+> source and with or without a contact, for the last 4, 12 or 26 weeks; and Today, the home page, with the study focus
+> and the tasks and follow-ups of jobs and contacts by the browser's day, and the Radar's new postings. In Spanish and
+> English. The product idea and roadmap are in `kairo-api/docs/IDEA.md`.
 
 ## Stack
 
