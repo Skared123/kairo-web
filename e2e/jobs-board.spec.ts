@@ -73,6 +73,80 @@ test("folds the closed stages, and opens one with a click", async ({ page, api }
   await expect(board(page).getByRole("button", { name: "Mostrar Rechazada, 1 vacante" })).toBeVisible();
 });
 
+test.describe("moving with the menu", () => {
+  /** Opens a card's Move to menu and picks a stage. */
+  async function moveWithMenu(page: Page, card: string, stage: string) {
+    await board(page)
+      .getByRole("button", { name: `Mover ${card}` })
+      .click();
+    await page.getByRole("menuitem", { name: stage, exact: true }).click();
+  }
+
+  test("moves a card at once, saves it, and says where it went", async ({ page, api }) => {
+    await api.setupAdmin();
+    await someJobs(api);
+    await signIn(page, ADMIN.email, ADMIN.password);
+    await page.goto("/es/jobs?view=board");
+    // A slow API: the card moves before it answers.
+    let release = () => {};
+    const answered = new Promise<void>((resolve) => (release = resolve));
+    await page.route("**/api/jobs/*/status", async (route) => {
+      await answered;
+      await route.continue();
+    });
+
+    // The menu offers every stage but the card's own.
+    await board(page).getByRole("button", { name: "Mover Initech · Platform Engineer" }).click();
+    const menu = page.getByRole("menu");
+    await expect(menu.getByRole("menuitem")).toHaveCount(7);
+    await expect(menu.getByRole("menuitem", { name: "Aplicada", exact: true })).toHaveCount(0);
+    await menu.getByRole("menuitem", { name: "Entrevistas", exact: true }).click();
+
+    await expect(column(page, "Entrevistas")).toContainText("Initech");
+    await expect(column(page, "Aplicada").getByRole("article")).toHaveCount(1);
+    release();
+    await expect(page.getByRole("status").filter({ hasText: "movida" })).toHaveText(
+      "Initech · Platform Engineer, movida a Entrevistas.",
+    );
+    // Once the API answers, the card stays where it went: the board refreshed from the API.
+    await expect(column(page, "Entrevistas")).toContainText("Initech");
+    await expect(column(page, "Aplicada").getByRole("article")).toHaveCount(1);
+
+    // Saved, and recorded in the job's history like any move.
+    await page.reload();
+    await expect(column(page, "Entrevistas")).toContainText("Initech");
+    const jobs = (await api.listJobs()).filter((job) => job.company === "Initech");
+    expect(jobs.map((job) => job.status)).toEqual(["interviewing"]);
+  });
+
+  test("moves a card into a folded closed stage", async ({ page, api }) => {
+    await api.setupAdmin();
+    await someJobs(api);
+    await signIn(page, ADMIN.email, ADMIN.password);
+    await page.goto("/es/jobs?view=board");
+
+    await moveWithMenu(page, "Globex · Fullstack Developer", "Rechazada");
+    await expect(board(page).getByRole("button", { name: "Mostrar Rechazada, 2 vacantes" })).toBeVisible();
+    await expect(column(page, "Aplicada").getByRole("article")).toHaveCount(1);
+  });
+
+  test("puts a card back when the API refuses the move, and says so", async ({ page, api }) => {
+    await api.setupAdmin();
+    await someJobs(api);
+    await signIn(page, ADMIN.email, ADMIN.password);
+    await page.goto("/es/jobs?view=board");
+    await page.route("**/api/jobs/*/status", (route) => route.fulfill({ status: 500, body: "" }));
+
+    await moveWithMenu(page, "Contoso · Staff Engineer", "Aceptada");
+    // On screen, not only in the announcement for screen readers.
+    await expect(board(page).getByRole("alert")).toHaveText(
+      "No se pudo mover Contoso · Staff Engineer. Intenta de nuevo.",
+    );
+    await expect(column(page, "Oferta")).toContainText("Contoso");
+    await expect(board(page).getByRole("button", { name: "Mostrar Aceptada, 0 vacantes" })).toBeVisible();
+  });
+});
+
 test("leads from a card to its job", async ({ page, api }) => {
   await api.setupAdmin();
   await someJobs(api);
@@ -103,6 +177,12 @@ test("speaks English too", async ({ page, api }) => {
   );
   await expect(column(page, "Applied").getByRole("article")).toHaveCount(2);
   await expect(board(page).getByRole("button", { name: "Show Rejected, 1 job" })).toBeVisible();
+  await board(page).getByRole("button", { name: "Move Globex · Fullstack Developer" }).click();
+  await expect(page.getByRole("menu")).toContainText("Move to");
+  await page.getByRole("menuitem", { name: "Offer", exact: true }).click();
+  await expect(page.getByRole("status").filter({ hasText: "moved" })).toHaveText(
+    "Globex · Fullstack Developer, moved to Offer.",
+  );
   await expect(column(page, "To review")).toContainText("Follow-up: Dec 20, 2026");
 });
 

@@ -1,37 +1,93 @@
 "use client";
 
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronLeft, ChevronRight, EllipsisVertical } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
-import { useId, useState } from "react";
-import { Link } from "@/i18n/navigation";
-import type { Job } from "@/lib/api/types";
+import { useId, useOptimistic, useState, useTransition } from "react";
+import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { FieldError } from "@/components/ui/field";
+import { Link, useRouter } from "@/i18n/navigation";
+import { browserApi } from "@/lib/api/browser";
+import { JOB_STATUSES, type Job, type JobStatus } from "@/lib/api/types";
 import { formatDay } from "@/lib/format-day";
-import type { BoardColumn } from "@/lib/jobs-board";
+import { boardColumns, moveJob, type BoardColumn } from "@/lib/jobs-board";
 import { cn } from "@/lib/utils";
 
+/** Moves a job to another stage; every card gets it. */
+type Move = (job: Job, status: JobStatus) => void;
+
 /**
- * The jobs as a board (API decisions 074 to 076): the open stages as columns, then the closed ones folded, each with its
- * count. On a wide screen the columns share the width, so the whole board fits; on a phone they scroll sideways inside
- * the board, about one a screen, snapping to each.
+ * The jobs as a board (API decisions 074 to 076): the open stages as columns, then the closed ones folded, each with
+ * its count. On a wide screen the columns share the width, so the whole board fits; on a phone they scroll sideways
+ * inside the board, about one a screen, snapping to each.
+ *
+ * A card moves at once (decision 073): the board shows the move while the API saves it, then refreshes from the API. A
+ * move the API refuses goes back, with a message; every move is announced to screen readers.
  */
-export function JobsBoard({ columns }: { columns: BoardColumn[] }) {
+export function JobsBoard({ jobs }: { jobs: Job[] }) {
+  const t = useTranslations("Jobs.board");
+  const stages = useTranslations("JobStatus");
+  const router = useRouter();
+  const [, startTransition] = useTransition();
+  // Held until the refresh that follows the move brings the API's own jobs, or dropped when the API refuses it.
+  const [shown, showMove] = useOptimistic(jobs, moveJob);
+  const [announcement, setAnnouncement] = useState("");
+  const [failure, setFailure] = useState<string | null>(null);
+
+  const move: Move = (job, status) => {
+    const card = `${job.company} · ${job.title}`;
+    setFailure(null);
+    startTransition(async () => {
+      showMove({ id: job.id, status });
+      let saved = false;
+      try {
+        const { response } = await browserApi.POST("/jobs/{id}/status", {
+          params: { path: { id: job.id } },
+          body: { status },
+        });
+        saved = response.ok;
+      } catch {
+        saved = false;
+      }
+      if (saved) {
+        setAnnouncement(t("moved", { card, stage: stages(status) }));
+      } else {
+        setFailure(t("moveFailed", { card }));
+        setAnnouncement(t("moveFailed", { card }));
+      }
+      router.refresh();
+    });
+  };
+
   return (
-    <div className="-mx-6 overflow-x-auto px-6 pb-2">
-      <div className="flex items-start gap-3 max-md:snap-x max-md:snap-mandatory">
-        {columns.map((column) =>
-          column.closed ? (
-            <FoldedColumn key={column.status} column={column} />
-          ) : (
-            <Column key={column.status} column={column} />
-          ),
-        )}
+    <div className="flex flex-col gap-2">
+      {failure && <FieldError>{failure}</FieldError>}
+      <p role="status" className="sr-only">
+        {announcement}
+      </p>
+      <div className="-mx-6 overflow-x-auto px-6 pb-2">
+        <div className="flex items-start gap-3 max-md:snap-x max-md:snap-mandatory">
+          {boardColumns(shown).map((column) =>
+            column.closed ? (
+              <FoldedColumn key={column.status} column={column} onMove={move} />
+            ) : (
+              <Column key={column.status} column={column} onMove={move} />
+            ),
+          )}
+        </div>
       </div>
     </div>
   );
 }
 
 /** An open stage: its name, its count and its cards. */
-function Column({ column, onFold }: { column: BoardColumn; onFold?: () => void }) {
+function Column({ column, onMove, onFold }: { column: BoardColumn; onMove: Move; onFold?: () => void }) {
   const t = useTranslations("Jobs.board");
   const stages = useTranslations("JobStatus");
   // The column is named by its stage alone, not by its count or its fold button.
@@ -70,7 +126,7 @@ function Column({ column, onFold }: { column: BoardColumn; onFold?: () => void }
         <ul className="flex flex-col gap-2">
           {column.jobs.map((job) => (
             <li key={job.id}>
-              <Card job={job} />
+              <Card job={job} onMove={onMove} />
             </li>
           ))}
         </ul>
@@ -80,12 +136,12 @@ function Column({ column, onFold }: { column: BoardColumn; onFold?: () => void }
 }
 
 /** A closed stage, folded to its name and count until opened (decision 075). */
-function FoldedColumn({ column }: { column: BoardColumn }) {
+function FoldedColumn({ column, onMove }: { column: BoardColumn; onMove: Move }) {
   const t = useTranslations("Jobs.board");
   const stages = useTranslations("JobStatus");
   const [open, setOpen] = useState(false);
   if (open) {
-    return <Column column={column} onFold={() => setOpen(false)} />;
+    return <Column column={column} onMove={onMove} onFold={() => setOpen(false)} />;
   }
   const name = stages(column.status);
   return (
@@ -110,13 +166,16 @@ function FoldedColumn({ column }: { column: BoardColumn }) {
   );
 }
 
-/** A job on the board: what it is, when to follow up, and the way to it. */
-function Card({ job }: { job: Job }) {
+/** A job on the board: what it is, when to follow up, the way to it, and its Move to menu. */
+function Card({ job, onMove }: { job: Job; onMove: Move }) {
   const t = useTranslations("Jobs.board");
   const locale = useLocale();
   return (
     <article className="flex flex-col gap-1 rounded-md border bg-background p-3 text-sm shadow-xs">
-      <p className="font-medium">{job.company}</p>
+      <div className="flex items-start justify-between gap-1">
+        <p className="font-medium">{job.company}</p>
+        <MoveMenu job={job} onMove={onMove} />
+      </div>
       <Link href={`/jobs/${job.id}`} className="text-muted-foreground hover:text-foreground hover:underline">
         {job.title}
       </Link>
@@ -126,5 +185,36 @@ function Card({ job }: { job: Job }) {
         </p>
       )}
     </article>
+  );
+}
+
+/**
+ * The other stages, one click each (decision 073): for the keyboard, screen readers and anyone who would rather not
+ * drag.
+ */
+function MoveMenu({ job, onMove }: { job: Job; onMove: Move }) {
+  const t = useTranslations("Jobs.board");
+  const stages = useTranslations("JobStatus");
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <Button
+          variant="ghost"
+          size="icon-xs"
+          className="-mr-1 -mt-1 shrink-0"
+          aria-label={t("moveMenu", { card: `${job.company} · ${job.title}` })}
+        >
+          <EllipsisVertical aria-hidden />
+        </Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end">
+        <DropdownMenuLabel>{t("moveTo")}</DropdownMenuLabel>
+        {JOB_STATUSES.filter((status) => status !== job.status).map((status) => (
+          <DropdownMenuItem key={status} onSelect={() => onMove(job, status)}>
+            {stages(status)}
+          </DropdownMenuItem>
+        ))}
+      </DropdownMenuContent>
+    </DropdownMenu>
   );
 }

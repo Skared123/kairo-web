@@ -12,7 +12,6 @@ import { listJobs, type JobFilters } from "@/lib/api/jobs";
 import { JOB_STATUSES, type JobSort, type JobStatus } from "@/lib/api/types";
 import { requireUser } from "@/lib/auth";
 import { formatDay } from "@/lib/format-day";
-import { boardColumns } from "@/lib/jobs-board";
 import { cn } from "@/lib/utils";
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
@@ -96,7 +95,7 @@ async function JobsView({ searchParams }: { searchParams: SearchParams }) {
           {filters.status || filters.q ? t("empty.filtered") : t("empty.none")}
         </p>
       ) : view === "board" ? (
-        <JobsBoard columns={boardColumns(jobs)} />
+        <JobsBoard jobs={jobs} />
       ) : (
         <Table>
           <TableHeader>

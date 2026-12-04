@@ -26,3 +26,8 @@ export function boardColumns(jobs: Job[]): BoardColumn[] {
     ...CLOSED_STAGES.map((status) => column(status, true)),
   ];
 }
+
+/** A job moved to another stage, the rest as they were: what the board shows while the API saves it. */
+export function moveJob(jobs: Job[], { id, status }: { id: string; status: JobStatus }): Job[] {
+  return jobs.map((job) => (job.id === id ? { ...job, status } : job));
+}

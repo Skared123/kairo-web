@@ -439,7 +439,11 @@
       "empty": "Sin vacantes",
       "fold": "Plegar {stage}",
       "unfold": "Mostrar {stage}, {count, plural, one {# vacante} other {# vacantes}}",
-      "followUp": "Seguimiento: {day}"
+      "followUp": "Seguimiento: {day}",
+      "moveMenu": "Mover {card}",
+      "moveTo": "Mover a",
+      "moved": "{card}, movida a {stage}.",
+      "moveFailed": "No se pudo mover {card}. Intenta de nuevo."
     }
   },
   "JobForm": {

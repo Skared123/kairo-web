@@ -439,7 +439,11 @@
       "empty": "No jobs",
       "fold": "Fold {stage}",
       "unfold": "Show {stage}, {count, plural, one {# job} other {# jobs}}",
-      "followUp": "Follow-up: {day}"
+      "followUp": "Follow-up: {day}",
+      "moveMenu": "Move {card}",
+      "moveTo": "Move to",
+      "moved": "{card}, moved to {stage}.",
+      "moveFailed": "Could not move {card}. Try again."
     }
   },
   "JobForm": {

@@ -106,6 +106,13 @@ export class Api {
     return (await res.json()).id;
   }
 
+  /** The signed-in admin's jobs, as the API lists them. */
+  async listJobs(): Promise<{ id: string; company: string; status: string }[]> {
+    const res = await this.context.get("/jobs");
+    expect(res.status()).toBe(200);
+    return res.json();
+  }
+
   /** Reads one of the signed-in admin's jobs. */
   async getJob(id: string): Promise<Record<string, unknown>> {
     const res = await this.context.get(`/jobs/${id}`);
