@@ -534,7 +534,8 @@
       "new": "Nuevo contacto"
     },
     "analysis": "Análisis con IA",
-    "tailoredCv": "CV a la medida"
+    "tailoredCv": "CV a la medida",
+    "coverLetter": "Carta de presentación"
   },
   "Criteria": {
     "back": "Vacantes",
@@ -1055,6 +1056,13 @@
       "description": "Esta carta tiene tus ediciones. Al generarla de nuevo se pierden.",
       "cancel": "Cancelar",
       "confirm": "Volver a generar"
+    },
+    "summary": {
+      "made": "Generada el <date></date>, en {language}.",
+      "none": "Una carta para esta vacante, escrita con tu CV y tu nota, lista para copiar o guardar en PDF.",
+      "edited": "Con tus ediciones.",
+      "open": "Ver carta",
+      "create": "Crear carta"
     }
   }
 }

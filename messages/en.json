@@ -534,7 +534,8 @@
       "new": "New contact"
     },
     "analysis": "AI analysis",
-    "tailoredCv": "Tailored CV"
+    "tailoredCv": "Tailored CV",
+    "coverLetter": "Cover letter"
   },
   "Criteria": {
     "back": "Jobs",
@@ -1055,6 +1056,13 @@
       "description": "This letter has your edits. Generating it again loses them.",
       "cancel": "Cancel",
       "confirm": "Generate again"
+    },
+    "summary": {
+      "made": "Made on <date></date>, in {language}.",
+      "none": "A letter for this job, written from your CV and your note, ready to copy or save as a PDF.",
+      "edited": "With your edits.",
+      "open": "View letter",
+      "create": "Create letter"
     }
   }
 }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { letterText, proposedLanguage } from "./cover-letter";
+import { letterDate, letterText, pdfFileName, proposedLanguage } from "./cover-letter";
 
 describe("proposedLanguage", () => {
   const spanish = "Buscamos una persona desarrolladora para el equipo de pagos, con experiencia en TypeScript.";
@@ -23,5 +23,20 @@ describe("letterText", () => {
     });
     expect(text).toBe("Dear Laura,\n\nFirst.\n\nSecond.\n\nBest regards,\nAda Lovelace");
     expect(text).not.toContain("ada@example.com");
+  });
+});
+
+describe("pdfFileName", () => {
+  it("names the file in the letter's language", () => {
+    expect(pdfFileName("Ada Lovelace", "Initech", "en")).toBe("Ada Lovelace - Cover letter - Initech");
+    expect(pdfFileName("Ada Lovelace", "Initech", "es")).toBe("Ada Lovelace - Carta de presentación - Initech");
+  });
+});
+
+describe("letterDate", () => {
+  it("writes the day out in the letter's language", () => {
+    const day = new Date(2026, 11, 3, 10);
+    expect(letterDate(day, "es")).toBe("3 de diciembre de 2026");
+    expect(letterDate(day, "en")).toBe("December 3, 2026");
   });
 });

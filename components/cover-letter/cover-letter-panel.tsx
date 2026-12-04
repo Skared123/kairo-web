@@ -4,6 +4,7 @@ import { AlertTriangle, Loader2, ShieldAlert, Sparkles } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useId, useState, useTransition } from "react";
 import { BlockerNotice } from "@/components/analysis/blocker-notice";
+import { DownloadPdf } from "@/components/tailored-cv/download-pdf";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -24,7 +25,7 @@ import { useRouter } from "@/i18n/navigation";
 import { aiFailure, type AiFailure, type AnalysisBlocker } from "@/lib/analysis";
 import { browserApi } from "@/lib/api/browser";
 import type { CoverLetter } from "@/lib/api/types";
-import { NOTE_MAX, type LetterLanguage } from "@/lib/cover-letter";
+import { NOTE_MAX, pdfFileName, type LetterLanguage } from "@/lib/cover-letter";
 import { cn } from "@/lib/utils";
 import { CopyText } from "./copy-text";
 import { EditLetter } from "./edit-letter";
@@ -32,16 +33,19 @@ import { Letter } from "./letter";
 
 /**
  * The cover letter of a job (API decisions 067 to 070): what is missing to write it, the user's note, the language and
- * the button, then a reminder to check it, the letter with Edit and Copy text, and where each of its claims comes
- * from. Generating waits for Claude's answer, which can take a minute.
+ * the button, then a reminder to check it, Download PDF, the letter with Edit and Copy text, and where each of its
+ * claims comes from. Generating waits for Claude's answer, which can take a minute.
  */
 export function CoverLetterPanel({
   jobId,
+  company,
   letter,
   blocker,
   suggestedLanguage,
 }: {
   jobId: string;
+  /** The job's company, for the letter's heading and the PDF's file name. */
+  company: string;
   letter: CoverLetter | null;
   blocker: AnalysisBlocker | null;
   /** The letter's, the tailored CV's or the posting's language (decision 054). */
@@ -132,7 +136,7 @@ export function CoverLetterPanel({
         {failure && <FieldError>{t(`failures.${failure}`)}</FieldError>}
       </div>
 
-      {letter && <LetterView jobId={jobId} letter={letter} />}
+      {letter && <LetterView jobId={jobId} company={company} letter={letter} />}
 
       <AlertDialog open={confirming} onOpenChange={setConfirming}>
         <AlertDialogContent>
@@ -150,7 +154,7 @@ export function CoverLetterPanel({
   );
 }
 
-function LetterView({ jobId, letter }: { jobId: string; letter: CoverLetter }) {
+function LetterView({ jobId, company, letter }: { jobId: string; company: string; letter: CoverLetter }) {
   const t = useTranslations("CoverLetter");
   const locale = useLocale();
   return (
@@ -187,11 +191,12 @@ function LetterView({ jobId, letter }: { jobId: string; letter: CoverLetter }) {
           {letter.language !== locale && ` ${t(`writtenIn.${letter.language}`)}`}
         </p>
       </div>
+      <DownloadPdf fileName={pdfFileName(letter.content.sender.name, company, letter.language)} />
       <div className="flex flex-wrap items-center gap-2 print:hidden">
         <EditLetter jobId={jobId} content={letter.content} />
         <CopyText content={letter.content} />
       </div>
-      <Letter letter={letter} />
+      <Letter letter={letter} company={company} />
       <Evidence letter={letter} />
     </>
   );

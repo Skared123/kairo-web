@@ -5,8 +5,9 @@ import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 
 /**
- * Opens the browser's print dialog, where "Save as PDF" makes the file (API decision 053). While it is open, the page's
- * title becomes the file's name, such as "Ada Lovelace - CV - Initech", which browsers suggest when saving.
+ * Opens the browser's print dialog, where "Save as PDF" makes the file (API decisions 053 and 069), for a tailored CV
+ * or a cover letter. While it is open, the page's title becomes the file's name, such as "Ada Lovelace - CV -
+ * Initech", which browsers suggest when saving.
  */
 export function DownloadPdf({ fileName }: { fileName: string }) {
   const t = useTranslations("TailoredCv.pdf");

@@ -287,3 +287,88 @@ test.describe("copying", () => {
     await expect(view.getByRole("button", { name: "Copiar texto" })).toBeVisible({ timeout: 5000 });
   });
 });
+
+test.describe("printing", () => {
+  test("downloads the PDF through the print dialog, named after the letter and the job", async ({ page, api }) => {
+    const job = await setUpJob(api);
+    answer(LETTER);
+    await api.runCoverLetter(job, { language: "en" });
+    // The real dialog cannot open in a test: record what the page looks like when it would.
+    await page.addInitScript(() => {
+      window.print = () => {
+        (window as unknown as { printedTitle: string }).printedTitle = document.title;
+        window.dispatchEvent(new Event("afterprint"));
+      };
+    });
+    await signIn(page, ADMIN.email, ADMIN.password);
+    await page.goto(`/es/jobs/${job}/cover-letter`);
+    const title = await page.title();
+
+    await main(page).getByRole("button", { name: "Descargar PDF" }).click();
+    expect(await page.evaluate(() => (window as unknown as { printedTitle: string }).printedTitle)).toBe(
+      "Ada Lovelace - Cover letter - Initech",
+    );
+    // The title comes back once the dialog closes.
+    expect(await page.title()).toBe(title);
+  });
+
+  test("prints the letter alone, with today's date and the company, on one Letter page", async ({ page, api }) => {
+    const job = await setUpJob(api);
+    // A letter as long as the prompt allows: 400 words in four paragraphs.
+    const paragraph = (topic: string) =>
+      `${topic} ${"I build APIs with NestJS and TypeScript and care about tests that catch real bugs. ".repeat(7)}`.trim();
+    answer({
+      ...LETTER,
+      content: {
+        ...LETTER.content,
+        paragraphs: ["Opening.", "Experience.", "Teamwork.", "Closing."].map(paragraph),
+      },
+    });
+    await api.runCoverLetter(job, { language: "en", note: NOTE });
+    await signIn(page, ADMIN.email, ADMIN.password);
+    await page.goto(`/es/jobs/${job}/cover-letter`);
+    const view = main(page);
+    const letter = view.getByRole("article");
+    await expect(letter).toBeVisible();
+
+    // Today, written out in the letter's language, then the company.
+    const today = await page.evaluate(() => new Intl.DateTimeFormat("en", { dateStyle: "long" }).format(new Date()));
+    await expect(letter).toContainText(`${today}Initech`);
+
+    await page.emulateMedia({ media: "print" });
+    await expect(page.getByRole("banner")).toBeHidden();
+    await expect(view.getByRole("heading", { name: "Carta de presentación", level: 1 })).toBeHidden();
+    await expect(view.getByLabel("Nota para esta carta (opcional)")).toBeHidden();
+    await expect(view.getByRole("button", { name: "Descargar PDF" })).toBeHidden();
+    await expect(view.getByRole("button", { name: "Editar carta" })).toBeHidden();
+    await expect(view.getByRole("button", { name: "Copiar texto" })).toBeHidden();
+    await expect(view.getByText("Revisa que todo sea cierto")).toBeHidden();
+    await expect(view.getByRole("region", { name: "De dónde sale cada afirmación" })).toBeHidden();
+    await expect(letter).toBeVisible();
+    // On paper the margins are @page's alone: the letter keeps no padding of its own.
+    await expect(letter).toHaveCSS("padding-left", "0px");
+
+    // Chromium's own PDF of the page, with the @page size and margins: one page.
+    const pdf = (await page.pdf({ preferCSSPageSize: true })).toString("latin1");
+    expect(pdf.match(/\/Type\s*\/Page(?!s)/g)).toHaveLength(1);
+    expect(pdf).toMatch(/\/MediaBox\s*\[\s*0 0 612 792\s*\]/);
+  });
+});
+
+test("leads from the job's page to its cover letter", async ({ page, api }) => {
+  const job = await setUpJob(api);
+  await signIn(page, ADMIN.email, ADMIN.password);
+  await page.goto(`/es/jobs/${job}`);
+
+  const block = page.getByRole("main").getByRole("region", { name: "Carta de presentación", exact: true });
+  await expect(block).toContainText("Una carta para esta vacante");
+  await expect(block.getByRole("link", { name: "Crear carta" })).toHaveAttribute("href", `/es/jobs/${job}/cover-letter`);
+
+  answer(LETTER);
+  await api.runCoverLetter(job, { language: "en" });
+  await api.editCoverLetter(job, { ...LETTER.content, greeting: "Dear Initech team," });
+  await page.reload();
+  await expect(block.getByText(/^Generada el .+, en inglés\. Con tus ediciones\.$/)).toBeVisible();
+  await block.getByRole("link", { name: "Ver carta" }).click();
+  await expect(page.getByRole("main").getByRole("heading", { name: "Carta de presentación", level: 1 })).toBeVisible();
+});

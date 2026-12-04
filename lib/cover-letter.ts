@@ -29,3 +29,19 @@ export function proposedLanguage({
 export function letterText({ sender, greeting, paragraphs, closing }: CoverLetterContent): string {
   return [greeting, ...paragraphs, `${closing}\n${sender.name}`].join("\n\n");
 }
+
+/** Words that belong to the letter, in its own language rather than the page's, as the tailored CV's headings do. */
+const LETTER_WORDS: Record<LetterLanguage, { coverLetter: string }> = {
+  es: { coverLetter: "Carta de presentación" },
+  en: { coverLetter: "Cover letter" },
+};
+
+/** The name browsers suggest for the PDF, such as "Ada Lovelace - Cover letter - Initech" (API decision 069). */
+export function pdfFileName(name: string, company: string, language: LetterLanguage): string {
+  return `${name} - ${LETTER_WORDS[language].coverLetter} - ${company}`;
+}
+
+/** The day at the top of the letter, written out in its language: "3 de diciembre de 2026", "December 3, 2026". */
+export function letterDate(day: Date, language: LetterLanguage): string {
+  return new Intl.DateTimeFormat(language, { dateStyle: "long" }).format(day);
+}

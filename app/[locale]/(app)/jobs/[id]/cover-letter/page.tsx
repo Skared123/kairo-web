@@ -55,6 +55,7 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
       </div>
       <CoverLetterPanel
         jobId={job.id}
+        company={job.company}
         letter={letter}
         blocker={blocker}
         suggestedLanguage={proposedLanguage({

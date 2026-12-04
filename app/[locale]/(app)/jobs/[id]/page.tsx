@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { Suspense, type ReactNode } from "react";
 import { JobAnalysis } from "@/components/analysis/job-analysis";
 import { ClientDate } from "@/components/client-date";
+import { CoverLetterSummary } from "@/components/cover-letter/cover-letter-summary";
 import { TailoredCvSummary } from "@/components/tailored-cv/tailored-cv-summary";
 import { CriteriaBadges } from "@/components/criteria-badges";
 import { JobContacts } from "@/components/contacts/job-contacts";
@@ -14,6 +15,7 @@ import { Link } from "@/i18n/navigation";
 import { analysisBlocker } from "@/lib/analysis";
 import { getAiStatus, getAnalysis } from "@/lib/api/analysis";
 import { listContacts } from "@/lib/api/contacts";
+import { getCoverLetter } from "@/lib/api/cover-letters";
 import { getCv } from "@/lib/api/cv";
 import { getJob, getJobHistory, listJobs } from "@/lib/api/jobs";
 import { listSkills } from "@/lib/api/learning";
@@ -50,23 +52,39 @@ async function JobDetail({ params }: { params: Promise<{ id: string }> }) {
     notFound();
   }
   // Every job, for moving a task to another one from its edit dialog; every contact, for linking one.
-  const [history, tasks, jobs, contacts, allContacts, analysis, tailoredCv, ai, cv, skills, t, form, stages, locale] =
-    await Promise.all([
-      getJobHistory(id),
-      listTasks({ jobId: id }),
-      listJobs({}),
-      listContacts({ jobId: id }),
-      listContacts({}),
-      getAnalysis(id),
-      getTailoredCv(id),
-      getAiStatus(),
-      getCv(),
-      listSkills(),
-      getTranslations("JobDetail"),
-      getTranslations("JobForm"),
-      getTranslations("JobStatus"),
-      getLocale(),
-    ]);
+  const [
+    history,
+    tasks,
+    jobs,
+    contacts,
+    allContacts,
+    analysis,
+    tailoredCv,
+    coverLetter,
+    ai,
+    cv,
+    skills,
+    t,
+    form,
+    stages,
+    locale,
+  ] = await Promise.all([
+    getJobHistory(id),
+    listTasks({ jobId: id }),
+    listJobs({}),
+    listContacts({ jobId: id }),
+    listContacts({}),
+    getAnalysis(id),
+    getTailoredCv(id),
+    getCoverLetter(id),
+    getAiStatus(),
+    getCv(),
+    listSkills(),
+    getTranslations("JobDetail"),
+    getTranslations("JobForm"),
+    getTranslations("JobStatus"),
+    getLocale(),
+  ]);
   const salary = formatSalary(job, locale);
   const blocker = analysisBlocker({
     configured: ai.configured,
@@ -143,6 +161,10 @@ async function JobDetail({ params }: { params: Promise<{ id: string }> }) {
 
           <Section id={`tailored-cv-${job.id}`} title={t("tailoredCv")}>
             <TailoredCvSummary jobId={job.id} tailoredCv={tailoredCv} />
+          </Section>
+
+          <Section id={`cover-letter-${job.id}`} title={t("coverLetter")}>
+            <CoverLetterSummary jobId={job.id} letter={coverLetter} />
           </Section>
 
           <Section title={form("fields.description")}>

@@ -129,8 +129,8 @@
   }
 }
 /*
- * Printing (API decision 053): the tailored CV prints as a US Letter page, black on white whatever the theme. Every
- * part of the app outside the CV carries `print:hidden`.
+ * Printing (API decisions 053 and 069): the tailored CV and the cover letter print as a US Letter page, black on white
+ * whatever the theme. Every part of the app outside them carries `print:hidden`.
  */
 @media print {
   @page {
