@@ -4,6 +4,7 @@ import type { BoardProvider } from "./api/types";
 export const PROVIDER_NAMES: Record<BoardProvider, string> = {
   greenhouse: "Greenhouse",
   lever: "Lever",
+  lever_eu: "Lever EU",
   ashby: "Ashby",
 };
 

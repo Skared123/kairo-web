@@ -48,6 +48,22 @@ test("adds a company from its careers page, and explains what cannot be added", 
   await expect(page.getByText("Ya sigues esta empresa.")).toBeVisible();
 });
 
+test("adds a company on Lever's EU region, linked to its EU careers page", async ({ page, api }) => {
+  await api.setupAdmin();
+  boards.answer("lever_eu", "globex", []);
+  await signIn(page, ADMIN.email, ADMIN.password);
+  await page.goto("/es/radar");
+
+  await page.getByLabel("Página de empleos").fill("https://jobs.eu.lever.co/globex/a1b2c3");
+  await page.getByRole("button", { name: "Agregar" }).click();
+  const companies = page.getByRole("list", { name: "Empresas" });
+  await expect(companies).toContainText("Lever EU · globex");
+  await expect(companies.getByRole("link", { name: /Lever EU · globex/ })).toHaveAttribute(
+    "href",
+    "https://jobs.eu.lever.co/globex",
+  );
+});
+
 test("renames and removes a company", async ({ page, api }) => {
   await api.setupAdmin();
   boards.answer("greenhouse", "acmerobotics", { jobs: [], meta: { total: 0 } });

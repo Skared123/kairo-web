@@ -42,6 +42,7 @@ export default defineConfig({
         // 062).
         RADAR_GREENHOUSE_URL: `${FAKE_BOARDS_URL}/greenhouse`,
         RADAR_LEVER_URL: `${FAKE_BOARDS_URL}/lever`,
+        RADAR_LEVER_EU_URL: `${FAKE_BOARDS_URL}/lever-eu`,
         RADAR_ASHBY_URL: `${FAKE_BOARDS_URL}/ashby`,
         RADAR_AUTO_CHECK: "false",
       },

@@ -1,7 +1,7 @@
 import { createServer, type Server, type ServerResponse } from "node:http";
 import { FAKE_BOARDS_PORT } from "./env";
 
-type Provider = "greenhouse" | "lever" | "ashby";
+type Provider = "greenhouse" | "lever" | "lever_eu" | "ashby";
 
 /** What one board answers. */
 type Reply = { kind: "json"; body: unknown } | { kind: "raw"; status: number; text: string };
@@ -10,6 +10,7 @@ type Reply = { kind: "json"; body: unknown } | { kind: "raw"; status: number; te
 const ROUTES: Record<Provider, RegExp> = {
   greenhouse: /^\/greenhouse\/v1\/boards\/([^/?]+)\/jobs(?:\?.*)?$/,
   lever: /^\/lever\/v0\/postings\/([^/?]+)(?:\?.*)?$/,
+  lever_eu: /^\/lever-eu\/v0\/postings\/([^/?]+)(?:\?.*)?$/,
   ashby: /^\/ashby\/posting-api\/job-board\/([^/?]+)(?:\?.*)?$/,
 };
 

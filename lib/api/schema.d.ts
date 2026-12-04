@@ -3516,7 +3516,7 @@ export interface operations {
                         /** Format: uuid */
                         id: string;
                         /** @enum {string} */
-                        provider: "greenhouse" | "lever" | "ashby";
+                        provider: "greenhouse" | "lever" | "lever_eu" | "ashby";
                         board: string;
                         company: string;
                         /** Format: uri */
@@ -3557,7 +3557,7 @@ export interface operations {
                         /** Format: uuid */
                         id: string;
                         /** @enum {string} */
-                        provider: "greenhouse" | "lever" | "ashby";
+                        provider: "greenhouse" | "lever" | "lever_eu" | "ashby";
                         board: string;
                         company: string;
                         /** Format: uri */
@@ -3653,7 +3653,7 @@ export interface operations {
                         /** Format: uuid */
                         id: string;
                         /** @enum {string} */
-                        provider: "greenhouse" | "lever" | "ashby";
+                        provider: "greenhouse" | "lever" | "lever_eu" | "ashby";
                         board: string;
                         company: string;
                         /** Format: uri */
@@ -3795,7 +3795,7 @@ export interface operations {
                             id: string;
                             company: string;
                             /** @enum {string} */
-                            provider: "greenhouse" | "lever" | "ashby";
+                            provider: "greenhouse" | "lever" | "lever_eu" | "ashby";
                         };
                         title: string;
                         url: string | null;
