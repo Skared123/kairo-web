@@ -1,5 +1,7 @@
 # Kairo Web
 
+[![CI](https://github.com/Skared123/kairo-web/actions/workflows/ci.yml/badge.svg)](https://github.com/Skared123/kairo-web/actions/workflows/ci.yml)
+
 The web app of Kairo, a job search companion: track applications, get prepared, and act on the right opportunity in
 time. It talks to [`kairo-api`](https://github.com/Skared123/kairo-api), which holds the product docs and every rule.
 
@@ -77,7 +79,8 @@ admin account; after that, the admin creates every other account from **Admin**.
 | `pnpm dev` | Development server with Turbopack |
 | `pnpm build` / `pnpm start` | Production build, and serving it |
 | `pnpm lint` | ESLint with the Next.js rules |
-| `pnpm format` | Formats the code and the tests with Prettier, at 120 columns |
+| `pnpm typecheck` | Type-checks the app and the tests |
+| `pnpm format` | Formats the code and the tests with Prettier, at 120 columns; `pnpm format:check` only checks |
 | `pnpm test` | Unit tests (Vitest) |
 | `pnpm test:e2e` | End-to-end tests (Playwright), see below |
 | `pnpm api:types` | Regenerates `lib/api/schema.d.ts` from the running API's OpenAPI document |
@@ -108,6 +111,10 @@ pnpm exec playwright install chromium
 ```
 
 After a failure, `pnpm exec playwright show-report` opens the report with a trace of each failed test.
+
+GitHub Actions runs lint, formatting, types and both test suites on every push to `main` and every pull request, with
+`kairo-api`'s `main` checked out beside this repository (`.github/workflows/ci.yml`, API decision 077). A failed run
+keeps the Playwright report for a week.
 
 ## Project layout
 

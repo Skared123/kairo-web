@@ -43,3 +43,5 @@ The product docs live in the API repo, cloned next to this one (`../kairo-api`, 
 - Tests (decision 027): Vitest for pure logic (`lib/**/*.test.ts`, `pnpm test`) and Playwright for user flows
   (`e2e/`, `pnpm test:e2e`). Every new screen gets an end-to-end test. The E2E run starts its own API (4100) and web
   build (3100, `.next-e2e`) on `kairo_test`, so never point it at a real database or reuse `pnpm dev`.
+- GitHub Actions runs lint, formatting, types and both suites on each push to `main` and each pull request, with
+  `kairo-api`'s `main` beside it (API decision 077).
