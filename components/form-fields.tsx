@@ -5,6 +5,7 @@ import { Controller, type Control, type FieldPath, type FieldValues } from "reac
 import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/ui/field";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
+import { useHydrated } from "@/lib/use-hydrated";
 
 type BaseProps<T extends FieldValues> = {
   control: Control<T>;
@@ -22,6 +23,8 @@ export function TextareaField<T extends FieldValues>({
   ...textarea
 }: BaseProps<T> & Omit<ComponentProps<typeof Textarea>, "name" | "id">) {
   const id = useId();
+  // Read-only until React runs: text typed before then would be lost on save.
+  const hydrated = useHydrated();
   return (
     <Controller
       control={control}
@@ -29,7 +32,13 @@ export function TextareaField<T extends FieldValues>({
       render={({ field, fieldState }) => (
         <Field data-invalid={fieldState.invalid}>
           <FieldLabel htmlFor={id}>{label}</FieldLabel>
-          <Textarea {...textarea} {...field} id={id} aria-invalid={fieldState.invalid} />
+          <Textarea
+            {...textarea}
+            {...field}
+            readOnly={!hydrated || textarea.readOnly}
+            id={id}
+            aria-invalid={fieldState.invalid}
+          />
           {description && <FieldDescription>{description}</FieldDescription>}
           {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
         </Field>

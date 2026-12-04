@@ -76,6 +76,25 @@ test("sets, changes and clears the next follow-up", async ({ page, api }) => {
   expect(await api.getJob(id)).toMatchObject({ nextFollowUpOn: null, nextFollowUpNote: null });
 });
 
+test("keeps a form read-only until it is ready, so nothing typed is lost", async ({ page, api }) => {
+  await api.setupAdmin();
+  const id = await api.createJob({ company: "Acme", title: "Engineer", nextFollowUpOn: "2026-12-15" });
+  await signIn(page, ADMIN.email, ADMIN.password);
+
+  // The server's HTML, shown before React takes the page over: its fields cannot be typed into yet.
+  const html = await (await page.request.get(`/es/jobs/${id}/edit`)).text();
+  expect(html.match(/<input[^>]*name="nextFollowUpOn"[^>]*>/)?.[0]).toContain('readOnly=""');
+  expect(html.match(/<textarea[^>]*name="description"[^>]*>/)?.[0]).toContain('readOnly=""');
+
+  // Typing right after the page loads waits until the form is ready, so it saves what was typed.
+  await page.goto(`/es/jobs/${id}/edit`);
+  await page.getByLabel("Fecha", { exact: true }).fill("");
+  const patch = page.waitForRequest((request) => request.method() === "PATCH");
+  await page.getByRole("button", { name: "Guardar cambios" }).click();
+  expect((await patch).postDataJSON()).toMatchObject({ nextFollowUpOn: null });
+  await expect(page.getByRole("main").getByText("Sin seguimiento pendiente.")).toBeVisible();
+});
+
 test("shows possible duplicates after saving, and keeps the new job", async ({ page, api }) => {
   await api.setupAdmin();
   await api.createJob({

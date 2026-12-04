@@ -40,6 +40,8 @@ test("filters by stage, searches, sorts by follow-up and shows the criteria matc
 
   // Back to all, then search: the stage tab and the search combine.
   await page.getByRole("link", { name: "Todas" }).click();
+  // Wait for the page: the search keeps the stage of the page it is on.
+  await expect(page).toHaveURL(/\/es\/jobs$/);
   await page.getByRole("searchbox").fill("engineer");
   await page.getByRole("button", { name: "Buscar" }).click();
   await expect(page).toHaveURL(/q=engineer/);
