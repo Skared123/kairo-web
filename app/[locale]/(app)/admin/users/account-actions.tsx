@@ -124,7 +124,8 @@ export function AccountActions({ account }: { account: Account }) {
             {error && <FieldError>{error}</FieldError>}
             <AlertDialogFooter>
               <AlertDialogCancel disabled={pending}>{t("confirm.cancel")}</AlertDialogCancel>
-              {/* A plain button, not AlertDialogAction: the dialog stays open while saving and when the API refuses. */}
+              {/* A plain button, not AlertDialogAction: the dialog stays open while saving and when the API
+                  refuses. */}
               <Button
                 variant={action === "deactivate" ? "destructive" : "default"}
                 onClick={confirm}

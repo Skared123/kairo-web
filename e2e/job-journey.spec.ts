@@ -2,7 +2,10 @@ import { ADMIN, expect, signIn, test } from "./fixtures";
 
 /** Stage changes in the history: the entries with an arrow, so not the first one ("Guardada en…"). */
 function stageChanges(page: import("@playwright/test").Page) {
-  return page.getByRole("main").getByRole("listitem").filter({ has: page.getByLabel("a", { exact: true }) });
+  return page
+    .getByRole("main")
+    .getByRole("listitem")
+    .filter({ has: page.getByLabel("a", { exact: true }) });
 }
 
 test("follows a job from capture to an offer", async ({ page, api }) => {

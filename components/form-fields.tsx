@@ -6,7 +6,12 @@ import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/ui
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 
-type BaseProps<T extends FieldValues> = { control: Control<T>; name: FieldPath<T>; label: string; description?: string };
+type BaseProps<T extends FieldValues> = {
+  control: Control<T>;
+  name: FieldPath<T>;
+  label: string;
+  description?: string;
+};
 
 /** A labelled textarea wired to React Hook Form (shadcn/ui's Field pattern, like TextField). */
 export function TextareaField<T extends FieldValues>({

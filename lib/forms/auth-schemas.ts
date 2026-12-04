@@ -35,7 +35,9 @@ export function setupSchema(m: ValidationMessages) {
 }
 export type SetupValues = z.infer<ReturnType<typeof setupSchema>>;
 
-/** The API checks the current password and that the new one differs (POST /auth/password); the confirmation is UI only. */
+/**
+ * The API checks the current password and that the new one differs (POST /auth/password); the confirmation is UI only.
+ */
 export function changePasswordSchema(m: ValidationMessages) {
   return z
     .object({ currentPassword: password(m), newPassword: password(m), confirmPassword: z.string().min(1, m.required) })

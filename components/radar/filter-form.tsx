@@ -75,7 +75,11 @@ export function FilterForm({ settings }: { settings: RadarSettings }) {
           rows={2}
           aria-invalid={tooMany.include}
         />
-        {tooMany.include ? <FieldError>{t("tooMany")}</FieldError> : <FieldDescription>{t("includeHint")}</FieldDescription>}
+        {tooMany.include ? (
+          <FieldError>{t("tooMany")}</FieldError>
+        ) : (
+          <FieldDescription>{t("includeHint")}</FieldDescription>
+        )}
       </Field>
 
       <Field data-invalid={tooMany.exclude}>
@@ -88,7 +92,11 @@ export function FilterForm({ settings }: { settings: RadarSettings }) {
           rows={2}
           aria-invalid={tooMany.exclude}
         />
-        {tooMany.exclude ? <FieldError>{t("tooMany")}</FieldError> : <FieldDescription>{t("excludeHint")}</FieldDescription>}
+        {tooMany.exclude ? (
+          <FieldError>{t("tooMany")}</FieldError>
+        ) : (
+          <FieldDescription>{t("excludeHint")}</FieldDescription>
+        )}
       </Field>
 
       <div className="flex flex-col gap-1">

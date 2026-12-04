@@ -37,7 +37,10 @@ export function CreateAccountDialog() {
   const [created, setCreated] = useState<{ name: string; password: string } | null>(null);
   const [formError, setFormError] = useState<string | null>(null);
 
-  const form = useForm<CreateAccountValues>({ resolver: zodResolver(createAccountSchema(messages)), defaultValues: EMPTY });
+  const form = useForm<CreateAccountValues>({
+    resolver: zodResolver(createAccountSchema(messages)),
+    defaultValues: EMPTY,
+  });
 
   function onOpenChange(next: boolean) {
     setOpen(next);

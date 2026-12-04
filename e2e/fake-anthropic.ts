@@ -8,8 +8,7 @@ export interface FakeRequest {
 }
 
 type Reply =
-  | { kind: "message"; text: string; stopReason: string; delayMs: number }
-  | { kind: "status"; status: number };
+  { kind: "message"; text: string; stopReason: string; delayMs: number } | { kind: "status"; status: number };
 
 /**
  * A stand-in for the Claude API, for end-to-end tests only (API decision 050): the test API's real code talks to it

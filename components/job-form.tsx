@@ -82,11 +82,7 @@ export function JobForm({
       <FieldSet>
         <FieldLegend>{t("sections.details")}</FieldLegend>
         <FieldGroup>
-          <TextareaField
-            {...field("description")}
-            rows={10}
-            description={t("placeholders.description")}
-          />
+          <TextareaField {...field("description")} rows={10} description={t("placeholders.description")} />
           <TextareaField {...field("notes")} rows={3} />
         </FieldGroup>
       </FieldSet>

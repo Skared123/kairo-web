@@ -35,7 +35,11 @@ export function AccountMenu({ name, email, isAdmin }: { name: string; email: str
   const router = useRouter();
   const { resolvedTheme, setTheme } = useTheme();
   // The theme is only known in the browser (see ThemeSwitch).
-  const mounted = useSyncExternalStore(subscribe, () => true, () => false);
+  const mounted = useSyncExternalStore(
+    subscribe,
+    () => true,
+    () => false,
+  );
 
   async function signOut() {
     try {

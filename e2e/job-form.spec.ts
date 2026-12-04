@@ -19,7 +19,9 @@ test("captures a job with the whole posting", async ({ page, api }) => {
   await page.getByLabel("Moneda", { exact: true }).fill("usd");
   await page.getByLabel("Periodo", { exact: true }).click();
   await page.getByRole("option", { name: "Al mes" }).click();
-  await page.getByLabel("Descripción", { exact: true }).fill("We are looking for a senior engineer.\n\nRequirements: TypeScript, NestJS, React.");
+  await page
+    .getByLabel("Descripción", { exact: true })
+    .fill("We are looking for a senior engineer.\n\nRequirements: TypeScript, NestJS, React.");
   await page.getByLabel("Fecha", { exact: true }).fill("2026-12-01");
   await page.getByLabel("Qué hacer", { exact: true }).fill("Escribirle a la reclutadora");
   await page.getByRole("button", { name: "Guardar vacante" }).click();

@@ -33,9 +33,7 @@ export async function resetDatabase(): Promise<void> {
   const client = new Client({ connectionString: testDatabaseUrl() });
   await client.connect();
   try {
-    const { rows } = await client.query<{ name: string }>(
-      `SELECT current_database() AS name`,
-    );
+    const { rows } = await client.query<{ name: string }>(`SELECT current_database() AS name`);
     if (!rows[0].name.endsWith("_test")) {
       throw new Error(`Refusing to reset "${rows[0].name}": only *_test databases can be reset.`);
     }

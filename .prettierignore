@@ -1,0 +1,10 @@
+# Generated or vendored: formatted by their own tools, and left as they come so updates stay clean.
+components/ui/
+lib/api/schema.d.ts
+next-env.d.ts
+
+# Build output.
+.next/
+.next-e2e/
+playwright-report/
+test-results/

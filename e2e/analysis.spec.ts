@@ -22,7 +22,13 @@ const ANALYSIS = {
       evidence: "Acme Robotics, 2022-2026",
       skill: "TypeScript",
     },
-    { text: "Liderazgo técnico", importance: "required", match: "partial", evidence: "Mentoría a dos devs", skill: null },
+    {
+      text: "Liderazgo técnico",
+      importance: "required",
+      match: "partial",
+      evidence: "Mentoría a dos devs",
+      skill: null,
+    },
   ],
   prepTopics: [{ topic: "Desplegar una API en Kubernetes", why: "Es requisito y tu CV no lo muestra." }],
 };

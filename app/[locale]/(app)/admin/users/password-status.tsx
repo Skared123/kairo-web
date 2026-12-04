@@ -14,7 +14,11 @@ const subscribe = () => () => {};
 export function PasswordStatus({ account }: { account: PasswordFields }) {
   const t = useTranslations("Admin.password");
   // Expiry depends on the current time, which only the browser may read (Cache Components): mount it there.
-  const mounted = useSyncExternalStore(subscribe, () => true, () => false);
+  const mounted = useSyncExternalStore(
+    subscribe,
+    () => true,
+    () => false,
+  );
 
   if (!account.mustChangePassword || !account.temporaryPasswordExpiresAt) {
     return <Badge variant="outline">{t("own")}</Badge>;

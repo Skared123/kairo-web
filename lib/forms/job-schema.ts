@@ -6,7 +6,15 @@ import type { ValidationMessages } from "./auth-schemas";
 export type JobPayload = paths["/jobs"]["post"]["requestBody"]["content"]["application/json"];
 
 /** `radar` is set by the Radar (API decision 059): the form keeps it on a job that has it, and never offers it. */
-export const JOB_SOURCES = ["linkedin", "referral", "company_site", "job_board", "recruiter", "other", "radar"] as const;
+export const JOB_SOURCES = [
+  "linkedin",
+  "referral",
+  "company_site",
+  "job_board",
+  "recruiter",
+  "other",
+  "radar",
+] as const;
 export const WORK_MODES = ["remote", "hybrid", "onsite"] as const;
 export const CONTRACT_TYPES = ["employee", "contractor"] as const;
 export const SALARY_PERIODS = ["month", "year"] as const;

@@ -1,7 +1,21 @@
 /** Common words that tell Spanish from English in a job posting. */
 const WORDS = {
   es: new Set([
-    "el", "la", "los", "las", "de", "del", "y", "con", "para", "en", "que", "una", "un", "experiencia", "años",
+    "el",
+    "la",
+    "los",
+    "las",
+    "de",
+    "del",
+    "y",
+    "con",
+    "para",
+    "en",
+    "que",
+    "una",
+    "un",
+    "experiencia",
+    "años",
   ]),
   en: new Set(["the", "and", "with", "for", "of", "to", "in", "you", "we", "our", "a", "an", "experience", "years"]),
 };

@@ -59,7 +59,12 @@ export function CriteriaForm({ criteria }: { criteria: Criteria }) {
   const periods = SALARY_PERIODS.map((value) => ({ value, label: form(`options.period.${value}`) }));
 
   return (
-    <form onSubmit={methods.handleSubmit(onSubmit)} onChange={() => setSaved(false)} noValidate className="flex flex-col gap-8">
+    <form
+      onSubmit={methods.handleSubmit(onSubmit)}
+      onChange={() => setSaved(false)}
+      noValidate
+      className="flex flex-col gap-8"
+    >
       <FieldSet>
         <FieldLegend>{t("salary.title")}</FieldLegend>
         <FieldDescription>{t("salary.description")}</FieldDescription>
@@ -90,7 +95,11 @@ export function CriteriaForm({ criteria }: { criteria: Criteria }) {
           name="remoteOnly"
           render={({ field }) => (
             <div className="flex items-center gap-2">
-              <Checkbox id={remoteId} checked={field.value} onCheckedChange={(checked) => field.onChange(checked === true)} />
+              <Checkbox
+                id={remoteId}
+                checked={field.value}
+                onCheckedChange={(checked) => field.onChange(checked === true)}
+              />
               <Label htmlFor={remoteId}>{t("workMode.remoteOnly")}</Label>
             </div>
           )}
@@ -136,7 +145,15 @@ export function CriteriaForm({ criteria }: { criteria: Criteria }) {
   );
 }
 
-function ContractCheckbox({ label, checked, onChange }: { label: string; checked: boolean; onChange: (checked: boolean) => void }) {
+function ContractCheckbox({
+  label,
+  checked,
+  onChange,
+}: {
+  label: string;
+  checked: boolean;
+  onChange: (checked: boolean) => void;
+}) {
   const id = useId();
   return (
     <div className="flex items-center gap-2">

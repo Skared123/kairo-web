@@ -7,7 +7,15 @@ import { Button } from "@/components/ui/button";
 import { DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 
 /** Shows a temporary password once, with a copy button (API decisions 017 and 026). */
-export function TemporaryPasswordView({ name, password, onDone }: { name: string; password: string; onDone: () => void }) {
+export function TemporaryPasswordView({
+  name,
+  password,
+  onDone,
+}: {
+  name: string;
+  password: string;
+  onDone: () => void;
+}) {
   const t = useTranslations("Admin.temporaryPassword");
   const [copied, setCopied] = useState(false);
   const code = useRef<HTMLElement>(null);
@@ -31,7 +39,9 @@ export function TemporaryPasswordView({ name, password, onDone }: { name: string
         <DialogDescription>{t("description", { name })}</DialogDescription>
       </DialogHeader>
       <div className="flex items-center gap-2">
-        <code ref={code} className="flex-1 rounded-md border bg-muted px-3 py-2 font-mono text-lg tracking-wider">{password}</code>
+        <code ref={code} className="flex-1 rounded-md border bg-muted px-3 py-2 font-mono text-lg tracking-wider">
+          {password}
+        </code>
         <Button variant="outline" onClick={copy}>
           {copied ? <Check aria-hidden /> : <Copy aria-hidden />}
           {copied ? t("copied") : t("copy")}

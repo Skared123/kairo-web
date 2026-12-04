@@ -12,7 +12,10 @@ const m: ValidationMessages = {
 };
 
 /** The messages of the issues for one field, or [] when it passed. */
-function errorsFor(result: { success: boolean; error?: { issues: { path: PropertyKey[]; message: string }[] } }, field: string) {
+function errorsFor(
+  result: { success: boolean; error?: { issues: { path: PropertyKey[]; message: string }[] } },
+  field: string,
+) {
   return result.error?.issues.filter((issue) => issue.path[0] === field).map((issue) => issue.message) ?? [];
 }
 
@@ -64,7 +67,11 @@ describe("changePasswordSchema", () => {
   });
 
   it("refuses the current password as the new one", () => {
-    const result = changePasswordSchema(m).safeParse({ ...valid, newPassword: "temp-1234", confirmPassword: "temp-1234" });
+    const result = changePasswordSchema(m).safeParse({
+      ...valid,
+      newPassword: "temp-1234",
+      confirmPassword: "temp-1234",
+    });
     expect(errorsFor(result, "newPassword")).toEqual(["samePassword"]);
   });
 });

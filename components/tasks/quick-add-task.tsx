@@ -70,7 +70,10 @@ export function QuickAddTask({ jobs, jobId }: { jobs: JobOption[]; jobId?: strin
             control={form.control}
             name="jobId"
             render={({ field }) => (
-              <Select value={field.value || NO_JOB} onValueChange={(value) => field.onChange(value === NO_JOB ? "" : value)}>
+              <Select
+                value={field.value || NO_JOB}
+                onValueChange={(value) => field.onChange(value === NO_JOB ? "" : value)}
+              >
                 <SelectTrigger aria-label={t("fields.job")} className="w-48">
                   <SelectValue />
                 </SelectTrigger>

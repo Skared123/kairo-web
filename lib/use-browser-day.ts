@@ -10,5 +10,9 @@ const subscribe = () => () => {};
  * A component that needs it renders nothing until it is known.
  */
 export function useBrowserDay(): string | null {
-  return useSyncExternalStore(subscribe, () => localDay(new Date()), () => null);
+  return useSyncExternalStore(
+    subscribe,
+    () => localDay(new Date()),
+    () => null,
+  );
 }

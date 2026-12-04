@@ -52,7 +52,9 @@ async function PeriodTabs({ current }: { current: MetricsPeriod }) {
           aria-current={weeks === current ? "page" : undefined}
           className={cn(
             "rounded-md px-3 py-1.5 text-sm transition-colors",
-            weeks === current ? "bg-secondary font-medium text-secondary-foreground" : "text-muted-foreground hover:bg-muted",
+            weeks === current
+              ? "bg-secondary font-medium text-secondary-foreground"
+              : "text-muted-foreground hover:bg-muted",
           )}
         >
           {t("weeks", { weeks })}

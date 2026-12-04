@@ -5,6 +5,7 @@ import { QuickAddTask } from "@/components/tasks/quick-add-task";
 import { TaskLine } from "@/components/tasks/task-line";
 import type { Task } from "@/lib/api/types";
 import { formatDay } from "@/lib/format-day";
+import { cn } from "@/lib/utils";
 
 /**
  * A job's tasks on its page (v0.3 design): adding one already linked to the job, the open ones by day, and the done
@@ -25,13 +26,7 @@ export async function JobTasks({
   const open = tasks.filter((task) => !task.doneAt);
   const done = tasks.filter((task) => task.doneAt);
   const line = (task: Task) => (
-    <TaskLine
-      key={task.id}
-      task={task}
-      jobs={jobs}
-      day={task.dueOn && formatDay(task.dueOn, locale)}
-      showJob={false}
-    />
+    <TaskLine key={task.id} task={task} jobs={jobs} day={task.dueOn && formatDay(task.dueOn, locale)} showJob={false} />
   );
 
   return (
@@ -44,7 +39,12 @@ export async function JobTasks({
       )}
       {done.length > 0 && (
         <details className="group">
-          <summary className="flex cursor-pointer list-none items-center gap-1 pb-2 text-sm text-muted-foreground [&::-webkit-details-marker]:hidden">
+          <summary
+            className={cn(
+              "flex cursor-pointer list-none items-center gap-1 pb-2 text-sm text-muted-foreground",
+              "[&::-webkit-details-marker]:hidden",
+            )}
+          >
             <ChevronRight className="size-4 transition-transform group-open:rotate-90" aria-hidden />
             {t("done", { count: done.length })}
           </summary>

@@ -290,11 +290,7 @@ function ExperienceForm(props: FormProps) {
   return (
     <FormFrame {...frame}>
       {entries.fields.map((field, index) => (
-        <EntryFrame
-          key={field.id}
-          title={field.organization || t("newEntry")}
-          onRemove={() => entries.remove(index)}
-        >
+        <EntryFrame key={field.id} title={field.organization || t("newEntry")} onRemove={() => entries.remove(index)}>
           <div className="grid gap-4 sm:grid-cols-2">
             <TextField control={control} name={`entries.${index}.organization`} label={t("fields.organization")} />
             <TextField control={control} name={`entries.${index}.location`} label={t("fields.location")} />
@@ -397,9 +393,7 @@ function EducationForm(props: FormProps) {
       ))}
       <AddButton
         label={t("addSchool")}
-        onClick={() =>
-          entries.append({ institution: "", location: "", degree: "", start: "", end: "", details: "" })
-        }
+        onClick={() => entries.append({ institution: "", location: "", degree: "", start: "", end: "", details: "" })}
         disabled={entries.fields.length >= 6}
       />
     </FormFrame>

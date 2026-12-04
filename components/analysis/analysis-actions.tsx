@@ -52,13 +52,7 @@ export function GapToLearning({ skill, existing }: { skill: string; existing: { 
 
   return (
     <span className="inline-flex flex-wrap items-center gap-2">
-      <Button
-        variant="outline"
-        size="xs"
-        onClick={add}
-        disabled={pending}
-        aria-label={t("addLearning", { skill })}
-      >
+      <Button variant="outline" size="xs" onClick={add} disabled={pending} aria-label={t("addLearning", { skill })}>
         <Plus aria-hidden />
         {t("learning")}
       </Button>

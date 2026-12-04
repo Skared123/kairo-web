@@ -33,7 +33,11 @@ const errorsOf = (values: unknown) =>
 describe("the cover letter form", () => {
   it("round-trips a letter, empty details as null and text trimmed", () => {
     const form = toCoverLetterForm(content);
-    expect(form).toMatchObject({ location: "", phone: "", paragraphs: [{ text: "First paragraph." }, { text: "Second paragraph." }] });
+    expect(form).toMatchObject({
+      location: "",
+      phone: "",
+      paragraphs: [{ text: "First paragraph." }, { text: "Second paragraph." }],
+    });
     expect(fromCoverLetterForm(form)).toEqual(content);
     expect(fromCoverLetterForm({ ...form, greeting: "  Hi,  ", phone: "   " })).toMatchObject({
       greeting: "Hi,",

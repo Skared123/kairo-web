@@ -29,5 +29,10 @@ export function fromTask(task: Task): TaskFormValues {
 /** What the API takes: every empty field becomes null, so an edit can clear it. */
 export function toTaskPayload(values: TaskFormValues): TaskPayload {
   const orNull = (value: string) => (value.trim() === "" ? null : value.trim());
-  return { title: values.title.trim(), dueOn: orNull(values.dueOn), jobId: orNull(values.jobId), notes: orNull(values.notes) };
+  return {
+    title: values.title.trim(),
+    dueOn: orNull(values.dueOn),
+    jobId: orNull(values.jobId),
+    notes: orNull(values.notes),
+  };
 }

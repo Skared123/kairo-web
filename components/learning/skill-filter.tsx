@@ -8,13 +8,7 @@ import type { Skill } from "@/lib/api/types";
 const ALL = "__all__";
 
 /** Filters the learning list by one skill, keeping the status tab. */
-export function SkillFilter({
-  skills,
-  query,
-}: {
-  skills: Skill[];
-  query: { status?: string; skillId?: string };
-}) {
+export function SkillFilter({ skills, query }: { skills: Skill[]; query: { status?: string; skillId?: string } }) {
   const t = useTranslations("Learning.skillFilter");
   const router = useRouter();
   return (

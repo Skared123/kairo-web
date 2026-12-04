@@ -3,13 +3,16 @@ import { useTranslations } from "next-intl";
 import { ClientDate } from "@/components/client-date";
 import type { RadarSource } from "@/lib/api/types";
 import { PROVIDER_NAMES } from "@/lib/radar";
+import { cn } from "@/lib/utils";
 import { RemoveSourceButton, RenameSourceDialog } from "./source-actions";
 
 /** The companies the Radar watches, each with its board, its last check and what went wrong, if anything. */
 export function SourceList({ sources }: { sources: RadarSource[] }) {
   const t = useTranslations("Radar.companies");
   if (sources.length === 0) {
-    return <p className="rounded-lg border border-dashed p-6 text-center text-sm text-muted-foreground">{t("empty")}</p>;
+    return (
+      <p className="rounded-lg border border-dashed p-6 text-center text-sm text-muted-foreground">{t("empty")}</p>
+    );
   }
   return (
     <ul className="divide-y rounded-lg border" aria-label={t("title")}>
@@ -21,7 +24,10 @@ export function SourceList({ sources }: { sources: RadarSource[] }) {
               href={source.careersUrl}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex w-fit items-center gap-1 text-xs text-muted-foreground hover:text-foreground hover:underline"
+              className={cn(
+                "inline-flex w-fit items-center gap-1 text-xs text-muted-foreground",
+                "hover:text-foreground hover:underline",
+              )}
             >
               {PROVIDER_NAMES[source.provider]} · {source.board}
               <ExternalLink className="size-3" aria-hidden />

@@ -73,6 +73,7 @@ admin account; after that, the admin creates every other account from **Admin**.
 | `pnpm dev` | Development server with Turbopack |
 | `pnpm build` / `pnpm start` | Production build, and serving it |
 | `pnpm lint` | ESLint with the Next.js rules |
+| `pnpm format` | Formats the code and the tests with Prettier, at 120 columns |
 | `pnpm test` | Unit tests (Vitest) |
 | `pnpm test:e2e` | End-to-end tests (Playwright), see below |
 | `pnpm api:types` | Regenerates `lib/api/schema.d.ts` from the running API's OpenAPI document |

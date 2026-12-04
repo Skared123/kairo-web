@@ -12,7 +12,11 @@ export function formatSalary(
   if (salaryCurrency === null || (salaryMin === null && salaryMax === null)) {
     return null;
   }
-  const money = new Intl.NumberFormat(locale, { style: "currency", currency: salaryCurrency, maximumFractionDigits: 0 });
+  const money = new Intl.NumberFormat(locale, {
+    style: "currency",
+    currency: salaryCurrency,
+    maximumFractionDigits: 0,
+  });
   if (salaryMin !== null && salaryMax !== null && salaryMin !== salaryMax) {
     return money.formatRange(salaryMin, salaryMax);
   }

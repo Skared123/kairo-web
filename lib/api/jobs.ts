@@ -46,7 +46,9 @@ export async function getJobHistory(id: string): Promise<StageChange[]> {
 }
 
 /** The signed-in user's criteria, or the empty defaults before the first save. */
-export async function getCriteria(): Promise<paths["/criteria"]["get"]["responses"][200]["content"]["application/json"]> {
+export async function getCriteria(): Promise<
+  paths["/criteria"]["get"]["responses"][200]["content"]["application/json"]
+> {
   await connection();
   const api = await serverApi();
   const { data, response } = await api.GET("/criteria");

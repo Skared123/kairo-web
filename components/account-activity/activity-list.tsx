@@ -8,7 +8,9 @@ import type { AccountEvent } from "@/lib/api/types";
 export function ActivityList({ events }: { events: AccountEvent[] }) {
   const t = useTranslations("AccountActivity");
   if (events.length === 0) {
-    return <p className="rounded-lg border border-dashed p-6 text-center text-sm text-muted-foreground">{t("empty")}</p>;
+    return (
+      <p className="rounded-lg border border-dashed p-6 text-center text-sm text-muted-foreground">{t("empty")}</p>
+    );
   }
   return (
     <ul className="divide-y rounded-lg border">

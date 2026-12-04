@@ -4,7 +4,11 @@ const GRACE = { name: "Grace Hopper", email: "grace@example.com", password: "a l
 
 /** A job with this history: `[stage, days ago]` steps. Fictional companies only. */
 async function job(api: Api, steps: [string, number][], fields: Record<string, unknown> = {}): Promise<string> {
-  const id = await api.createJob({ company: "Globex", title: `Engineer ${crypto.randomUUID().slice(0, 8)}`, ...fields });
+  const id = await api.createJob({
+    company: "Globex",
+    title: `Engineer ${crypto.randomUUID().slice(0, 8)}`,
+    ...fields,
+  });
   await datedHistory(id, steps);
   return id;
 }
@@ -36,10 +40,22 @@ test("explains what counts when there are no applications", async ({ page, api }
 
 test("shows the totals and the applications per week", async ({ page, api }) => {
   await api.setupAdmin();
-  await job(api, [["applied", 9], ["interviewing", 5]]);
-  await job(api, [["applied", 7], ["rejected", 3]]);
-  await job(api, [["applied", 6], ["discarded", 2]]);
-  await job(api, [["to_review", 10], ["rejected", 9]]);
+  await job(api, [
+    ["applied", 9],
+    ["interviewing", 5],
+  ]);
+  await job(api, [
+    ["applied", 7],
+    ["rejected", 3],
+  ]);
+  await job(api, [
+    ["applied", 6],
+    ["discarded", 2],
+  ]);
+  await job(api, [
+    ["to_review", 10],
+    ["rejected", 9],
+  ]);
   await signIn(page, ADMIN.email, ADMIN.password);
   await page.goto("/es/metrics");
 
@@ -59,10 +75,27 @@ test("shows the totals and the applications per week", async ({ page, api }) => 
 
 test("shows what came of the applications by source and with or without a contact", async ({ page, api }) => {
   await api.setupAdmin();
-  const referred = await job(api, [["applied", 9], ["interviewing", 5]], { source: "referral" });
-  await job(api, [["applied", 8], ["rejected", 4]], { source: "referral" });
+  const referred = await job(
+    api,
+    [
+      ["applied", 9],
+      ["interviewing", 5],
+    ],
+    { source: "referral" },
+  );
+  await job(
+    api,
+    [
+      ["applied", 8],
+      ["rejected", 4],
+    ],
+    { source: "referral" },
+  );
   await job(api, [["applied", 7]], { source: "linkedin" });
-  await job(api, [["applied", 6], ["offer", 2]]);
+  await job(api, [
+    ["applied", 6],
+    ["offer", 2],
+  ]);
   // Never applied to: neither its source nor its contact shows.
   const saved = await job(api, [["to_review", 3]], { source: "recruiter" });
   const contact = await api.createContact({ name: "Margaret Hamilton" });
@@ -165,7 +198,14 @@ test("says when the metrics cannot be loaded", async ({ page, api }) => {
 
 test("speaks English too", async ({ page, api }) => {
   await api.setupAdmin();
-  await job(api, [["applied", 2], ["interviewing", 1]], { source: "company_site" });
+  await job(
+    api,
+    [
+      ["applied", 2],
+      ["interviewing", 1],
+    ],
+    { source: "company_site" },
+  );
   await signIn(page, ADMIN.email, ADMIN.password);
   await page.goto("/en/metrics");
 

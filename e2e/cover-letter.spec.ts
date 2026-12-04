@@ -40,10 +40,7 @@ test.beforeEach(() => claude.reset());
 
 /** Answers as the model writes: an empty string wherever there is nothing (the API's flatter model schema). */
 const answer = (output: object, options?: Parameters<FakeAnthropic["answer"]>[1]) =>
-  claude.answer(
-    JSON.parse(JSON.stringify(output, (_key, value: unknown) => (value === null ? "" : value))),
-    options,
-  );
+  claude.answer(JSON.parse(JSON.stringify(output, (_key, value: unknown) => (value === null ? "" : value))), options);
 
 const main = (page: Page) => page.getByRole("main");
 
@@ -88,9 +85,7 @@ test("writes a letter from the note in the posting's language, and shows where e
 
   const evidence = view.getByRole("region", { name: "De dónde sale cada afirmación" });
   await expect(evidence.getByRole("listitem")).toHaveCount(2);
-  await expect(evidence.getByRole("listitem").first()).toHaveText(
-    "Has used Initech Cloud since 2024Fuente: Your note",
-  );
+  await expect(evidence.getByRole("listitem").first()).toHaveText("Has used Initech Cloud since 2024Fuente: Your note");
 
   expect(claude.requests).toHaveLength(1);
   const [{ content }] = claude.requests[0].messages;
@@ -207,7 +202,9 @@ test.describe("editing", () => {
 
     // The form holds the letter as saved.
     await expect(dialog.getByLabel("Saludo")).toHaveValue("Dear Laura,");
-    await expect(dialog.getByLabel("Párrafo 3", { exact: true })).toHaveValue("I would welcome a conversation about the role.");
+    await expect(dialog.getByLabel("Párrafo 3", { exact: true })).toHaveValue(
+      "I would welcome a conversation about the role.",
+    );
     await expect(dialog.getByLabel("Correo")).toHaveValue("ada@example.com");
 
     // Nothing invalid is sent: an empty greeting, or fewer than two paragraphs.
@@ -218,7 +215,9 @@ test.describe("editing", () => {
     await expect(dialog.getByRole("button", { name: "Quitar párrafo 2" })).toBeDisabled();
 
     await dialog.getByLabel("Saludo").fill("Dear Initech team,");
-    await dialog.getByLabel("Párrafo 2", { exact: true }).fill("At Acme Robotics I lead the API work, in NestJS and TypeScript.");
+    await dialog
+      .getByLabel("Párrafo 2", { exact: true })
+      .fill("At Acme Robotics I lead the API work, in NestJS and TypeScript.");
     await dialog.getByLabel("Lugar").fill("");
     await dialog.getByRole("button", { name: "Agregar párrafo" }).click();
     await dialog.getByLabel("Párrafo 3", { exact: true }).fill("Thank you for your time.");
@@ -277,11 +276,7 @@ test.describe("copying", () => {
     await view.getByRole("button", { name: "Copiar texto" }).click();
     await expect(view.getByRole("button", { name: "Copiado" })).toBeVisible();
     expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
-      [
-        "Dear Laura,",
-        ...LETTER.content.paragraphs,
-        "Best regards,\nAda Lovelace",
-      ].join("\n\n"),
+      ["Dear Laura,", ...LETTER.content.paragraphs, "Best regards,\nAda Lovelace"].join("\n\n"),
     );
     // The confirmation goes away by itself.
     await expect(view.getByRole("button", { name: "Copiar texto" })).toBeVisible({ timeout: 5000 });
@@ -315,8 +310,8 @@ test.describe("printing", () => {
   test("prints the letter alone, with today's date and the company, on one Letter page", async ({ page, api }) => {
     const job = await setUpJob(api);
     // A letter as long as the prompt allows: 400 words in four paragraphs.
-    const paragraph = (topic: string) =>
-      `${topic} ${"I build APIs with NestJS and TypeScript and care about tests that catch real bugs. ".repeat(7)}`.trim();
+    const sentence = "I build APIs with NestJS and TypeScript and care about tests that catch real bugs. ";
+    const paragraph = (topic: string) => `${topic} ${sentence.repeat(7)}`.trim();
     answer({
       ...LETTER,
       content: {
@@ -362,7 +357,10 @@ test("leads from the job's page to its cover letter", async ({ page, api }) => {
 
   const block = page.getByRole("main").getByRole("region", { name: "Carta de presentación", exact: true });
   await expect(block).toContainText("Una carta para esta vacante");
-  await expect(block.getByRole("link", { name: "Crear carta" })).toHaveAttribute("href", `/es/jobs/${job}/cover-letter`);
+  await expect(block.getByRole("link", { name: "Crear carta" })).toHaveAttribute(
+    "href",
+    `/es/jobs/${job}/cover-letter`,
+  );
 
   answer(LETTER);
   await api.runCoverLetter(job, { language: "en" });

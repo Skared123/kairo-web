@@ -30,7 +30,10 @@ export function TodayView({ data, jobs }: { data: Today; jobs: JobOption[] }) {
   const sections = groupToday(data, today);
   const context: SectionContext = { jobs, today, dayLabel: (day) => formatShortDay(day, locale) };
   const nothingOpen =
-    sections.overdue.length + sections.today.length + sections.upcoming.length + sections.later.length +
+    sections.overdue.length +
+      sections.today.length +
+      sections.upcoming.length +
+      sections.later.length +
       sections.noDate.length ===
     0;
 
@@ -153,7 +156,10 @@ function SectionFrame({
       <section aria-labelledby={id}>
         <details className="group">
           <summary className="flex cursor-pointer list-none items-center gap-1 pb-2 [&::-webkit-details-marker]:hidden">
-            <ChevronRight className="size-4 text-muted-foreground transition-transform group-open:rotate-90" aria-hidden />
+            <ChevronRight
+              className="size-4 text-muted-foreground transition-transform group-open:rotate-90"
+              aria-hidden
+            />
             {heading}
           </summary>
           {children}

@@ -36,43 +36,43 @@ async function Accounts() {
         <CreateAccountDialog />
       </div>
       <Table>
-      <TableHeader>
-        <TableRow>
-          <TableHead>{t("columns.name")}</TableHead>
-          <TableHead>{t("columns.email")}</TableHead>
-          <TableHead>{t("columns.role")}</TableHead>
-          <TableHead>{t("columns.status")}</TableHead>
-          <TableHead>{t("columns.password")}</TableHead>
-          <TableHead>{t("columns.created")}</TableHead>
-          <TableHead className="sr-only">{t("columns.actions")}</TableHead>
-        </TableRow>
-      </TableHeader>
-      <TableBody>
-        {accounts.map((account) => (
-          <TableRow key={account.id} className={account.active ? undefined : "text-muted-foreground"}>
-            <TableCell className="font-medium">
-              {account.name}
-              {account.id === me.id && <span className="ml-2 text-xs text-muted-foreground">({t("you")})</span>}
-            </TableCell>
-            <TableCell>{account.email}</TableCell>
-            <TableCell>{t(`roles.${account.role}`)}</TableCell>
-            <TableCell>
-              <Badge variant={account.active ? "outline" : "secondary"}>
-                {account.active ? t("status.active") : t("status.inactive")}
-              </Badge>
-            </TableCell>
-            <TableCell>
-              <PasswordStatus account={account} />
-            </TableCell>
-            <TableCell>
-              <ClientDate value={account.createdAt} />
-            </TableCell>
-            <TableCell className="text-right">
-              <AccountActions account={account} />
-            </TableCell>
+        <TableHeader>
+          <TableRow>
+            <TableHead>{t("columns.name")}</TableHead>
+            <TableHead>{t("columns.email")}</TableHead>
+            <TableHead>{t("columns.role")}</TableHead>
+            <TableHead>{t("columns.status")}</TableHead>
+            <TableHead>{t("columns.password")}</TableHead>
+            <TableHead>{t("columns.created")}</TableHead>
+            <TableHead className="sr-only">{t("columns.actions")}</TableHead>
           </TableRow>
-        ))}
-      </TableBody>
+        </TableHeader>
+        <TableBody>
+          {accounts.map((account) => (
+            <TableRow key={account.id} className={account.active ? undefined : "text-muted-foreground"}>
+              <TableCell className="font-medium">
+                {account.name}
+                {account.id === me.id && <span className="ml-2 text-xs text-muted-foreground">({t("you")})</span>}
+              </TableCell>
+              <TableCell>{account.email}</TableCell>
+              <TableCell>{t(`roles.${account.role}`)}</TableCell>
+              <TableCell>
+                <Badge variant={account.active ? "outline" : "secondary"}>
+                  {account.active ? t("status.active") : t("status.inactive")}
+                </Badge>
+              </TableCell>
+              <TableCell>
+                <PasswordStatus account={account} />
+              </TableCell>
+              <TableCell>
+                <ClientDate value={account.createdAt} />
+              </TableCell>
+              <TableCell className="text-right">
+                <AccountActions account={account} />
+              </TableCell>
+            </TableRow>
+          ))}
+        </TableBody>
       </Table>
     </>
   );

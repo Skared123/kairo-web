@@ -16,7 +16,11 @@ export function ThemeSwitch() {
   // Unique per instance: Next.js keeps previous pages mounted but hidden, so a fixed id could repeat.
   const id = useId();
   // The theme is only known in the browser: render the switch there, so the server and browser HTML match.
-  const mounted = useSyncExternalStore(subscribe, () => true, () => false);
+  const mounted = useSyncExternalStore(
+    subscribe,
+    () => true,
+    () => false,
+  );
 
   return (
     <div className="flex items-center gap-2">

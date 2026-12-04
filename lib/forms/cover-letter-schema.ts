@@ -43,7 +43,12 @@ export function coverLetterFormSchema(m: CoverLetterValidationMessages) {
 }
 export type CoverLetterFormValues = z.input<ReturnType<typeof coverLetterFormSchema>>;
 
-export function toCoverLetterForm({ sender, greeting, paragraphs, closing }: CoverLetterContent): CoverLetterFormValues {
+export function toCoverLetterForm({
+  sender,
+  greeting,
+  paragraphs,
+  closing,
+}: CoverLetterContent): CoverLetterFormValues {
   return {
     name: sender.name,
     location: sender.location ?? "",

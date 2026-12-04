@@ -11,6 +11,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
+    "format": "prettier --write \"**/*.{ts,tsx}\"",
     "api:types": "openapi-typescript ${API_URL:-http://localhost:4000}/docs/openapi.json -o lib/api/schema.d.ts",
     "test": "vitest run",
     "test:e2e": "playwright test"
@@ -43,6 +44,7 @@
     "eslint-config-next": "16.4.6",
     "openapi-typescript": "^7.13.0",
     "pg": "^8.23.1",
+    "prettier": "^3.10.1",
     "tailwindcss": "4.3.3",
     "typescript": "^5",
     "vitest": "^5.1.1"

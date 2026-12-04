@@ -5,7 +5,9 @@ import type { LearningItem, LearningStatus, Skill } from "./types";
 
 export type LearningFilters = { status?: LearningStatus; skillId?: string };
 
-/** The signed-in user's learning items: the focus first, then by status. Request-time data: call it behind <Suspense>. */
+/**
+ * The signed-in user's learning items: the focus first, then by status. Request-time data: call it behind <Suspense>.
+ */
 export async function listLearning(filters: LearningFilters): Promise<LearningItem[]> {
   await connection();
   const api = await serverApi();

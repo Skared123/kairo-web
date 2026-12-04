@@ -34,7 +34,10 @@ describe("jobFormSchema", () => {
   });
 
   it("needs a currency and a period with an amount, and an ordered range", () => {
-    expect(errors({ salaryMin: "5000" })).toEqual({ salaryCurrency: "salaryIncomplete", salaryPeriod: "salaryIncomplete" });
+    expect(errors({ salaryMin: "5000" })).toEqual({
+      salaryCurrency: "salaryIncomplete",
+      salaryPeriod: "salaryIncomplete",
+    });
     expect(errors({ salaryMin: "9000", salaryMax: "5000", salaryCurrency: "mxn", salaryPeriod: "month" })).toEqual({
       salaryMax: "salaryRange",
     });

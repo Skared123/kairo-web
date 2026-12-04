@@ -80,9 +80,7 @@ test("reuses the user's skills, removes them, and keeps what was typed when leav
   // Typed but not added with Enter: leaving the field adds it.
   await skills.fill("Generics");
   await main.getByLabel("Notas", { exact: true }).click();
-  await expect(main.getByRole("list", { name: "Habilidades elegidas" }).getByRole("listitem")).toHaveText([
-    "Generics",
-  ]);
+  await expect(main.getByRole("list", { name: "Habilidades elegidas" }).getByRole("listitem")).toHaveText(["Generics"]);
   await main.getByRole("button", { name: "Guardar recurso" }).click();
 
   await expect(page).toHaveURL(/\/es\/learning$/);

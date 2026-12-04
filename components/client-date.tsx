@@ -11,10 +11,16 @@ const subscribe = () => () => {};
  */
 export function ClientDate({ value }: { value: string }) {
   const locale = useLocale();
-  const mounted = useSyncExternalStore(subscribe, () => true, () => false);
+  const mounted = useSyncExternalStore(
+    subscribe,
+    () => true,
+    () => false,
+  );
   if (!mounted) {
     return null;
   }
-  const formatted = new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeStyle: "short" }).format(new Date(value));
+  const formatted = new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeStyle: "short" }).format(
+    new Date(value),
+  );
   return <time dateTime={value}>{formatted}</time>;
 }

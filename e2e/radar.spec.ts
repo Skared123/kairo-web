@@ -123,7 +123,9 @@ test("refuses more than 30 words before calling the API", async ({ page, api }) 
 
 test("keeps the Radar as the source when a job it found is edited", async ({ page, api }) => {
   await api.setupAdmin();
-  boards.answer("lever", "globex", [{ id: "a1", text: "Backend Engineer", hostedUrl: "https://jobs.lever.co/globex/a1" }]);
+  boards.answer("lever", "globex", [
+    { id: "a1", text: "Backend Engineer", hostedUrl: "https://jobs.lever.co/globex/a1" },
+  ]);
   await api.addRadarSource("https://jobs.lever.co/globex");
   await api.checkRadar();
   const [posting] = await api.radarInbox();
@@ -276,7 +278,9 @@ test.describe("inbox", () => {
     await expect(inbox.getByRole("listitem").filter({ hasText: "Backend Engineer" })).toContainText(
       "Ya está en tus vacantes",
     );
-    await expect(inbox.getByRole("listitem").filter({ hasText: "Data Engineer" })).toContainText("Ya no está publicada");
+    await expect(inbox.getByRole("listitem").filter({ hasText: "Data Engineer" })).toContainText(
+      "Ya no está publicada",
+    );
   });
 
   test("says when a company did not answer, or a check is already running", async ({ page, api }) => {

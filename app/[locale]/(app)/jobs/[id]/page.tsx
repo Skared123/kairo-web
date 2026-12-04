@@ -86,6 +86,7 @@ async function JobDetail({ params }: { params: Promise<{ id: string }> }) {
     getLocale(),
   ]);
   const salary = formatSalary(job, locale);
+  const salaryPeriod = job.salaryPeriod ? form(`options.period.${job.salaryPeriod}`).toLowerCase() : "";
   const blocker = analysisBlocker({
     configured: ai.configured,
     hasCv: cv.content.trim() !== "",
@@ -138,9 +139,7 @@ async function JobDetail({ params }: { params: Promise<{ id: string }> }) {
                 {job.contractType && form(`options.contractType.${job.contractType}`)}
               </Detail>
               <Detail label={form("fields.timeZoneNotes")}>{job.timeZoneNotes}</Detail>
-              <Detail label={t("salary")}>
-                {salary && `${salary} ${job.salaryPeriod ? form(`options.period.${job.salaryPeriod}`).toLowerCase() : ""}`}
-              </Detail>
+              <Detail label={t("salary")}>{salary && `${salary} ${salaryPeriod}`}</Detail>
               <Detail label={form("fields.source")}>{job.source && form(`options.source.${job.source}`)}</Detail>
             </dl>
           </Section>

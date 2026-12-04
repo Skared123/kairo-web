@@ -23,7 +23,10 @@ import {
 } from "@/lib/forms/cover-letter-schema";
 import { useValidationMessages } from "@/lib/forms/use-validation-messages";
 
-/** Opens the whole letter as a form (API decision 070): the sender's details, the greeting, each paragraph, the closing. */
+/**
+ * Opens the whole letter as a form (API decision 070): the sender's details, the greeting, each paragraph and the
+ * closing.
+ */
 export function EditLetter({ jobId, content }: { jobId: string; content: CoverLetterContent }) {
   const t = useTranslations("CoverLetter.edit");
   const [open, setOpen] = useState(false);

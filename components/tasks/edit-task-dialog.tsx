@@ -25,7 +25,10 @@ export function EditTaskDialog({ task, jobs }: { task: Task; jobs: JobOption[] }
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
-  const form = useForm<TaskFormValues>({ resolver: zodResolver(taskFormSchema(messages)), defaultValues: fromTask(task) });
+  const form = useForm<TaskFormValues>({
+    resolver: zodResolver(taskFormSchema(messages)),
+    defaultValues: fromTask(task),
+  });
 
   // The task's own job stays selectable even if it is not among the options (it always is today, but cheap to keep).
   const options = [

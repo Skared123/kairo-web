@@ -25,5 +25,7 @@ export function barHeight(applications: number, max: number): number {
 
 /** A response rate as a whole percent in the locale, or "—" when there is nothing to divide by. */
 export function formatRate(rate: number | null, locale: string): string {
-  return rate === null ? "—" : new Intl.NumberFormat(locale, { style: "percent", maximumFractionDigits: 0 }).format(rate);
+  return rate === null
+    ? "—"
+    : new Intl.NumberFormat(locale, { style: "percent", maximumFractionDigits: 0 }).format(rate);
 }

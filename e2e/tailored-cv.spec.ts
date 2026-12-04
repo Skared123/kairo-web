@@ -52,10 +52,7 @@ test.beforeAll(() => claude.start());
 
 /** Answers as the model writes a CV: an empty string wherever it has nothing (the API's flatter model schema). */
 const answer = (output: object, options?: Parameters<FakeAnthropic["answer"]>[1]) =>
-  claude.answer(
-    JSON.parse(JSON.stringify(output, (_key, value: unknown) => (value === null ? "" : value))),
-    options,
-  );
+  claude.answer(JSON.parse(JSON.stringify(output, (_key, value: unknown) => (value === null ? "" : value))), options);
 test.afterAll(() => claude.stop());
 test.beforeEach(() => claude.reset());
 
