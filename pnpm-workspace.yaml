@@ -7,3 +7,9 @@ allowBuilds:
   # Native module resolver used by eslint-config-next's import rules. The prebuilt binding also comes as an
   # optional dependency.
   unrs-resolver: false
+  # File watcher used by next-intl's message extractor. Its prebuilt binary comes as an optional dependency; the
+  # script only builds from source when no prebuilt binary fits the platform.
+  "@parcel/watcher": false
+  # Compiler used by next-intl's message extractor. Its prebuilt binary comes as an optional dependency; the script
+  # only checks that it loads, and installs @swc/wasm when it does not.
+  "@swc/core": false
