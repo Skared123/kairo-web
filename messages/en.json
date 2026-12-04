@@ -1019,6 +1019,42 @@
       "asGenerated": "It describes the letter as generated, before your edits.",
       "none": "The letter says nothing about you that needs backing.",
       "source": "Source: {source}"
+    },
+    "edit": {
+      "open": "Edit letter",
+      "title": "Edit letter",
+      "sender": "Your details",
+      "fields": {
+        "name": "Name",
+        "location": "Location",
+        "email": "Email",
+        "phone": "Phone",
+        "linkLabel": "Link name",
+        "url": "Address",
+        "greeting": "Greeting",
+        "paragraph": "Paragraph {number}",
+        "closing": "Closing"
+      },
+      "addLink": "Add link",
+      "removeLink": "Remove link {number}",
+      "addParagraph": "Add paragraph",
+      "removeParagraph": "Remove paragraph {number}",
+      "remove": "Remove",
+      "paragraphCount": "A letter has between {min} and {max} paragraphs.",
+      "save": "Save",
+      "saving": "Saving…",
+      "cancel": "Cancel"
+    },
+    "copy": {
+      "copy": "Copy text",
+      "copied": "Copied",
+      "failed": "Could not copy. Select the letter's text and copy it by hand."
+    },
+    "regenerate": {
+      "title": "Generate the letter again?",
+      "description": "This letter has your edits. Generating it again loses them.",
+      "cancel": "Cancel",
+      "confirm": "Generate again"
     }
   }
 }

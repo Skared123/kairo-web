@@ -184,6 +184,12 @@ export class Api {
     expect(res.status()).toBe(200);
   }
 
+  /** Saves edits to the cover letter of one of the signed-in admin's jobs. */
+  async editCoverLetter(jobId: string, content: unknown): Promise<void> {
+    const res = await this.context.patch(`/jobs/${jobId}/cover-letter`, { data: { content } });
+    expect(res.status()).toBe(200);
+  }
+
   /** Saves the signed-in admin's CV. */
   async saveCv(content: string): Promise<void> {
     const res = await this.context.put("/cv", { data: { content } });

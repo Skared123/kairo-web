@@ -188,3 +188,102 @@ test("never shows the cover letter of another user's job", async ({ page, api })
   await expect(page.getByText("Ada Lovelace")).toHaveCount(0);
   await expect(page.getByText(NOTE)).toHaveCount(0);
 });
+
+test.describe("editing", () => {
+  async function openLetter(page: Page, api: Api) {
+    const job = await setUpJob(api);
+    answer(LETTER);
+    await api.runCoverLetter(job, { language: "en", note: NOTE });
+    await signIn(page, ADMIN.email, ADMIN.password);
+    await page.goto(`/es/jobs/${job}/cover-letter`);
+    return job;
+  }
+
+  test("edits the whole letter, and keeps the evidence as generated", async ({ page, api }) => {
+    await openLetter(page, api);
+    const view = main(page);
+    await view.getByRole("button", { name: "Editar carta" }).click();
+    const dialog = page.getByRole("dialog", { name: "Editar carta" });
+
+    // The form holds the letter as saved.
+    await expect(dialog.getByLabel("Saludo")).toHaveValue("Dear Laura,");
+    await expect(dialog.getByLabel("Párrafo 3", { exact: true })).toHaveValue("I would welcome a conversation about the role.");
+    await expect(dialog.getByLabel("Correo")).toHaveValue("ada@example.com");
+
+    // Nothing invalid is sent: an empty greeting, or fewer than two paragraphs.
+    await dialog.getByLabel("Saludo").fill("");
+    await dialog.getByRole("button", { name: "Guardar" }).click();
+    await expect(dialog).toContainText("Este campo es obligatorio.");
+    await dialog.getByRole("button", { name: "Quitar párrafo 3" }).click();
+    await expect(dialog.getByRole("button", { name: "Quitar párrafo 2" })).toBeDisabled();
+
+    await dialog.getByLabel("Saludo").fill("Dear Initech team,");
+    await dialog.getByLabel("Párrafo 2", { exact: true }).fill("At Acme Robotics I lead the API work, in NestJS and TypeScript.");
+    await dialog.getByLabel("Lugar").fill("");
+    await dialog.getByRole("button", { name: "Agregar párrafo" }).click();
+    await dialog.getByLabel("Párrafo 3", { exact: true }).fill("Thank you for your time.");
+    await dialog.getByRole("button", { name: "Guardar" }).click();
+    await expect(dialog).toBeHidden();
+
+    const letter = view.getByRole("article");
+    await expect(letter).toContainText("Dear Initech team,");
+    await expect(letter).toContainText("At Acme Robotics I lead the API work, in NestJS and TypeScript.");
+    await expect(letter).toContainText("Thank you for your time.");
+    await expect(letter).not.toContainText("I would welcome a conversation");
+    await expect(letter).not.toContainText("Guadalajara");
+    await expect(view).toContainText("Con tus ediciones.");
+    const evidence = view.getByRole("region", { name: "De dónde sale cada afirmación" });
+    await expect(evidence).toContainText("Describe la carta como se generó, antes de tus ediciones.");
+    await expect(evidence.getByRole("listitem")).toHaveCount(2);
+  });
+
+  test("asks before generating again over an edited letter", async ({ page, api }) => {
+    const job = await setUpJob(api);
+    answer(LETTER);
+    await api.runCoverLetter(job, { language: "en", note: NOTE });
+    await api.editCoverLetter(job, { ...LETTER.content, greeting: "Dear Initech team," });
+    answer({ ...LETTER, content: { ...LETTER.content, greeting: "Hello Laura," } });
+    await signIn(page, ADMIN.email, ADMIN.password);
+    await page.goto(`/es/jobs/${job}/cover-letter`);
+    claude.requests.length = 0;
+
+    const view = main(page);
+    await view.getByRole("button", { name: "Volver a generar" }).click();
+    const confirm = page.getByRole("alertdialog", { name: "¿Volver a generar la carta?" });
+    await expect(confirm).toContainText("Esta carta tiene tus ediciones.");
+    await confirm.getByRole("button", { name: "Cancelar" }).click();
+    await expect(view.getByRole("article")).toContainText("Dear Initech team,");
+    expect(claude.requests).toHaveLength(0);
+
+    await view.getByRole("button", { name: "Volver a generar" }).click();
+    await confirm.getByRole("button", { name: "Volver a generar" }).click();
+    await expect(view.getByRole("article")).toContainText("Hello Laura,");
+    await expect(view).not.toContainText("Con tus ediciones.");
+    expect(claude.requests).toHaveLength(1);
+  });
+});
+
+test.describe("copying", () => {
+  test.use({ permissions: ["clipboard-read", "clipboard-write"] });
+
+  test("copies the letter as plain text, without the sender's details", async ({ page, api }) => {
+    const job = await setUpJob(api);
+    answer(LETTER);
+    await api.runCoverLetter(job, { language: "en", note: NOTE });
+    await signIn(page, ADMIN.email, ADMIN.password);
+    await page.goto(`/es/jobs/${job}/cover-letter`);
+
+    const view = main(page);
+    await view.getByRole("button", { name: "Copiar texto" }).click();
+    await expect(view.getByRole("button", { name: "Copiado" })).toBeVisible();
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
+      [
+        "Dear Laura,",
+        ...LETTER.content.paragraphs,
+        "Best regards,\nAda Lovelace",
+      ].join("\n\n"),
+    );
+    // The confirmation goes away by itself.
+    await expect(view.getByRole("button", { name: "Copiar texto" })).toBeVisible({ timeout: 5000 });
+  });
+});

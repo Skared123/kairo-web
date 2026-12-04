@@ -1019,6 +1019,42 @@
       "asGenerated": "Describe la carta como se generó, antes de tus ediciones.",
       "none": "La carta no dice nada de ti que haya que respaldar.",
       "source": "Fuente: {source}"
+    },
+    "edit": {
+      "open": "Editar carta",
+      "title": "Editar carta",
+      "sender": "Tus datos",
+      "fields": {
+        "name": "Nombre",
+        "location": "Lugar",
+        "email": "Correo",
+        "phone": "Teléfono",
+        "linkLabel": "Nombre del link",
+        "url": "Dirección",
+        "greeting": "Saludo",
+        "paragraph": "Párrafo {number}",
+        "closing": "Despedida"
+      },
+      "addLink": "Agregar link",
+      "removeLink": "Quitar link {number}",
+      "addParagraph": "Agregar párrafo",
+      "removeParagraph": "Quitar párrafo {number}",
+      "remove": "Quitar",
+      "paragraphCount": "La carta lleva entre {min} y {max} párrafos.",
+      "save": "Guardar",
+      "saving": "Guardando…",
+      "cancel": "Cancelar"
+    },
+    "copy": {
+      "copy": "Copiar texto",
+      "copied": "Copiado",
+      "failed": "No se pudo copiar. Selecciona el texto de la carta y cópialo a mano."
+    },
+    "regenerate": {
+      "title": "¿Volver a generar la carta?",
+      "description": "Esta carta tiene tus ediciones. Al generarla de nuevo se pierden.",
+      "cancel": "Cancelar",
+      "confirm": "Volver a generar"
     }
   }
 }

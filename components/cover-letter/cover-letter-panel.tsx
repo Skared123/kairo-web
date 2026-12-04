@@ -4,6 +4,16 @@ import { AlertTriangle, Loader2, ShieldAlert, Sparkles } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useId, useState, useTransition } from "react";
 import { BlockerNotice } from "@/components/analysis/blocker-notice";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { ClientDate } from "@/components/client-date";
 import { Button } from "@/components/ui/button";
 import { FieldError } from "@/components/ui/field";
@@ -16,12 +26,14 @@ import { browserApi } from "@/lib/api/browser";
 import type { CoverLetter } from "@/lib/api/types";
 import { NOTE_MAX, type LetterLanguage } from "@/lib/cover-letter";
 import { cn } from "@/lib/utils";
+import { CopyText } from "./copy-text";
+import { EditLetter } from "./edit-letter";
 import { Letter } from "./letter";
 
 /**
  * The cover letter of a job (API decisions 067 to 070): what is missing to write it, the user's note, the language and
- * the button, then a reminder to check it, the letter, and where each of its claims comes from. Generating waits for
- * Claude's answer, which can take a minute.
+ * the button, then a reminder to check it, the letter with Edit and Copy text, and where each of its claims comes
+ * from. Generating waits for Claude's answer, which can take a minute.
  */
 export function CoverLetterPanel({
   jobId,
@@ -45,6 +57,7 @@ export function CoverLetterPanel({
   const [language, setLanguage] = useState<LetterLanguage>(suggestedLanguage);
   const [pending, startTransition] = useTransition();
   const [failure, setFailure] = useState<AiFailure | null>(null);
+  const [confirming, setConfirming] = useState(false);
 
   function generate() {
     setFailure(null);
@@ -105,7 +118,12 @@ export function CoverLetterPanel({
               </SelectContent>
             </Select>
           </div>
-          <Button onClick={generate} disabled={pending || !!blocker} variant={letter ? "outline" : "default"}>
+          <Button
+            // An edited letter asks first: generating again loses the edits (decision 070).
+            onClick={() => (letter?.edited ? setConfirming(true) : generate())}
+            disabled={pending || !!blocker}
+            variant={letter ? "outline" : "default"}
+          >
             {pending ? <Loader2 className="animate-spin" aria-hidden /> : <Sparkles aria-hidden />}
             {label}
           </Button>
@@ -114,12 +132,25 @@ export function CoverLetterPanel({
         {failure && <FieldError>{t(`failures.${failure}`)}</FieldError>}
       </div>
 
-      {letter && <LetterView letter={letter} />}
+      {letter && <LetterView jobId={jobId} letter={letter} />}
+
+      <AlertDialog open={confirming} onOpenChange={setConfirming}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>{t("regenerate.title")}</AlertDialogTitle>
+            <AlertDialogDescription>{t("regenerate.description")}</AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>{t("regenerate.cancel")}</AlertDialogCancel>
+            <AlertDialogAction onClick={generate}>{t("regenerate.confirm")}</AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }
 
-function LetterView({ letter }: { letter: CoverLetter }) {
+function LetterView({ jobId, letter }: { jobId: string; letter: CoverLetter }) {
   const t = useTranslations("CoverLetter");
   const locale = useLocale();
   return (
@@ -155,6 +186,10 @@ function LetterView({ letter }: { letter: CoverLetter }) {
           {letter.edited && ` ${t("edited")}`}
           {letter.language !== locale && ` ${t(`writtenIn.${letter.language}`)}`}
         </p>
+      </div>
+      <div className="flex flex-wrap items-center gap-2 print:hidden">
+        <EditLetter jobId={jobId} content={letter.content} />
+        <CopyText content={letter.content} />
       </div>
       <Letter letter={letter} />
       <Evidence letter={letter} />
