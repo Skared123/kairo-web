@@ -3,17 +3,18 @@
 The web app of Kairo, a job search companion: track applications, get prepared, and act on the right opportunity in
 time. It talks to [`kairo-api`](https://github.com/Skared123/kairo-api), which holds the product docs and every rule.
 
-> **Status:** v0.10.1. Accounts, with an Account activity page and a notice on Today when the admin reset the password,
-> and a Demo badge on the demo account; the jobs table, capture and edit forms, the job detail with its stages, history,
-> tasks, contacts and AI analysis, and the criteria screen; each job's tailored CV in the Harvard format, editable by
-> sections and saved as a PDF; each job's cover letter, written from the CV and an optional note, with where each claim
-> comes from, editable, copied as text or saved as a PDF; the contacts list, forms and detail, with their jobs and
-> conversations; the learning list with its status tabs, skill filter and study focus, the item forms and the skills
-> screen; the My CV screen; the Radar, with its inbox of new postings from the target companies' job boards, Check now,
-> the companies and the filter; Metrics, with the applications per week as bars, the response rate and the results by
-> source and with or without a contact, for the last 4, 12 or 26 weeks; and Today, the home page, with the study focus
-> and the tasks and follow-ups of jobs and contacts by the browser's day, and the Radar's new postings. In Spanish and
-> English. The product idea and roadmap are in `kairo-api/docs/IDEA.md`.
+> **Status:** v0.11 Jobs board. Accounts, with an Account activity page and a notice on Today when the admin reset the
+> password, and a Demo badge on the demo account; the jobs table and the jobs board, a column per stage, with drag and
+> drop and a Move to menu, the capture and edit forms, the job detail with its stages, history, tasks, contacts and AI
+> analysis, and the criteria screen; each job's tailored CV in the Harvard format, editable by sections and saved as a
+> PDF; each job's cover letter, written from the CV and an optional note, with where each claim comes from, editable,
+> copied as text or saved as a PDF; the contacts list, forms and detail, with their jobs and conversations; the learning
+> list with its status tabs, skill filter and study focus, the item forms and the skills screen; the My CV screen; the
+> Radar, with its inbox of new postings from the target companies' job boards, Check now, the companies and the filter;
+> Metrics, with the applications per week as bars, the response rate and the results by source and with or without a
+> contact, for the last 4, 12 or 26 weeks; and Today, the home page, with the study focus and the tasks and follow-ups
+> of jobs and contacts by the browser's day, and the Radar's new postings. In Spanish and English. The product idea and
+> roadmap are in `kairo-api/docs/IDEA.md`.
 
 ## Stack
 
@@ -22,6 +23,7 @@ time. It talks to [`kairo-api`](https://github.com/Skared123/kairo-api), which h
 - [next-intl](https://next-intl.dev) for Spanish and English, with the language in the URL (`/es`, `/en`)
 - [React Hook Form](https://react-hook-form.com) and [zod](https://zod.dev) for forms
 - API types generated from the API's OpenAPI document with `openapi-typescript`, called through `openapi-fetch`
+- [dnd-kit](https://dndkit.com) (`@dnd-kit/react`, pinned) for the jobs board's drag and drop
 - Playwright and Vitest for tests
 
 Every choice and its alternatives are in `kairo-api/docs/DECISIONS.md` (decisions 018 to 027 are this app's).
@@ -57,6 +59,8 @@ admin account; after that, the admin creates every other account from **Admin**.
   A reset you have not seen yet also shows a notice on Today, until you click **Got it**.
 - **A demo account.** `pnpm seed:demo` in `kairo-api` creates one with fictional data, to try the app without typing
   any; it shows a **Demo** badge in the header.
+- **The jobs board.** **Board** on the jobs page shows a column per stage, the closed ones folded. Drag a card by its
+  handle, with the mouse, a finger or the keyboard (Space, the arrows, Space), or use its **Move to…** menu.
 - **The Radar.** Paste a company's careers page on Greenhouse, Lever or Ashby, set the filter, and the API checks
   every day; new postings wait in the inbox until you add them to your jobs or dismiss them.
 - **Metrics.** Counted from the stages you move your jobs through: a job is an application once it reaches
