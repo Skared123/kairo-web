@@ -537,12 +537,13 @@
     "delete": {
       "button": "Delete",
       "title": "Delete {name}?",
-      "description": "The job and its whole history will be deleted. Its tasks and contacts stay, without the job. This cannot be undone.",
+      "description": "The job will be deleted with its whole history and its interviews. Its tasks and contacts stay, without the job. This cannot be undone.",
       "cancel": "Cancel",
       "confirm": "Delete",
       "deleting": "Deleting…"
     },
     "editCriteria": "Change your criteria",
+    "interviews": "Interviews",
     "tasks": {
       "title": "Tasks",
       "empty": "No tasks for this job yet.",
@@ -635,6 +636,57 @@
       "deleting": "Deleting…"
     },
     "jobNotFound": "That job no longer exists. Pick another one."
+  },
+  "Interviews": {
+    "empty": "No interviews for this job yet.",
+    "upcoming": "Upcoming interviews",
+    "past": "Past",
+    "schedule": "Schedule interview",
+    "minutes": "{count} min",
+    "with": "With",
+    "debrief": "How it went",
+    "askDebrief": "How did it go?",
+    "edit": "Edit the interview on {when}",
+    "kind": {
+      "screening": "Screening",
+      "technical": "Technical",
+      "behavioral": "Behavioral",
+      "team": "With the team",
+      "final": "Final",
+      "other": "Other"
+    },
+    "format": {
+      "video": "Video call",
+      "phone": "Phone",
+      "in_person": "In person"
+    },
+    "form": {
+      "createTitle": "Schedule interview",
+      "editTitle": "Edit interview",
+      "day": "Day",
+      "time": "Time",
+      "duration": "Duration",
+      "noDuration": "No duration",
+      "kind": "Kind",
+      "format": "Format",
+      "location": "Link or place",
+      "contacts": "With",
+      "noContacts": "This job has no contacts. Add them in the Contacts section.",
+      "notes": "Notes",
+      "debrief": "How it went",
+      "move": "Move the job to Interviewing",
+      "save": "Save",
+      "saving": "Saving…",
+      "contactNotLinked": "One of the contacts is no longer linked to this job. Reload the page."
+    },
+    "delete": {
+      "button": "Delete the interview on {when}",
+      "title": "Delete the interview on {when}?",
+      "description": "It will be deleted with its notes. This cannot be undone.",
+      "cancel": "Cancel",
+      "confirm": "Delete",
+      "deleting": "Deleting…"
+    }
   },
   "FollowUps": {
     "label": "Follow-up",

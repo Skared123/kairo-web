@@ -537,12 +537,13 @@
     "delete": {
       "button": "Borrar",
       "title": "¿Borrar {name}?",
-      "description": "Se borrará la vacante con todo su historial. Sus tareas y contactos se quedan, sin la vacante. No se puede deshacer.",
+      "description": "Se borrará la vacante con todo su historial y sus entrevistas. Sus tareas y contactos se quedan, sin la vacante. No se puede deshacer.",
       "cancel": "Cancelar",
       "confirm": "Borrar",
       "deleting": "Borrando…"
     },
     "editCriteria": "Cambiar tus criterios",
+    "interviews": "Entrevistas",
     "tasks": {
       "title": "Tareas",
       "empty": "Todavía no hay tareas para esta vacante.",
@@ -635,6 +636,57 @@
       "deleting": "Borrando…"
     },
     "jobNotFound": "Esa vacante ya no existe. Elige otra."
+  },
+  "Interviews": {
+    "empty": "Todavía no hay entrevistas para esta vacante.",
+    "upcoming": "Próximas entrevistas",
+    "past": "Pasadas",
+    "schedule": "Agendar entrevista",
+    "minutes": "{count} min",
+    "with": "Con",
+    "debrief": "Cómo te fue",
+    "askDebrief": "¿Cómo te fue?",
+    "edit": "Editar la entrevista del {when}",
+    "kind": {
+      "screening": "Filtro",
+      "technical": "Técnica",
+      "behavioral": "Conductual",
+      "team": "Con el equipo",
+      "final": "Final",
+      "other": "Otra"
+    },
+    "format": {
+      "video": "Videollamada",
+      "phone": "Teléfono",
+      "in_person": "Presencial"
+    },
+    "form": {
+      "createTitle": "Agendar entrevista",
+      "editTitle": "Editar entrevista",
+      "day": "Día",
+      "time": "Hora",
+      "duration": "Duración",
+      "noDuration": "Sin duración",
+      "kind": "Tipo",
+      "format": "Formato",
+      "location": "Enlace o lugar",
+      "contacts": "Con quién",
+      "noContacts": "Esta vacante no tiene contactos. Agrégalos en la sección Contactos.",
+      "notes": "Notas",
+      "debrief": "Cómo te fue",
+      "move": "Mover la vacante a Entrevistas",
+      "save": "Guardar",
+      "saving": "Guardando…",
+      "contactNotLinked": "Uno de los contactos ya no está ligado a esta vacante. Recarga la página."
+    },
+    "delete": {
+      "button": "Borrar la entrevista del {when}",
+      "title": "¿Borrar la entrevista del {when}?",
+      "description": "Se borrará con sus notas. No se puede deshacer.",
+      "cancel": "Cancelar",
+      "confirm": "Borrar",
+      "deleting": "Borrando…"
+    }
   },
   "FollowUps": {
     "label": "Seguimiento",

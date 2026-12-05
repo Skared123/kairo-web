@@ -161,6 +161,20 @@ export class Api {
     expect((await this.context.put(`/contacts/${contactId}/jobs/${jobId}`)).status()).toBe(204);
   }
 
+  /** Schedules an interview on one of the signed-in admin's jobs and returns its id. */
+  async scheduleInterview(jobId: string, fields: Record<string, unknown>): Promise<string> {
+    const res = await this.context.post(`/jobs/${jobId}/interviews`, { data: fields });
+    expect(res.status()).toBe(201);
+    return (await res.json()).id;
+  }
+
+  /** One of the signed-in admin's jobs' interviews, as the API lists them. */
+  async listInterviews(jobId: string): Promise<Record<string, unknown>[]> {
+    const res = await this.context.get(`/jobs/${jobId}/interviews`);
+    expect(res.status()).toBe(200);
+    return res.json();
+  }
+
   /** Changes one of the signed-in admin's jobs. */
   async updateJob(id: string, fields: Record<string, unknown>): Promise<void> {
     const res = await this.context.patch(`/jobs/${id}`, { data: fields });

@@ -660,6 +660,38 @@ export interface paths {
         patch: operations["CoverLettersController_edit"];
         trace?: never;
     };
+    "/jobs/{jobId}/interviews": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["InterviewsController_list"];
+        put?: never;
+        post: operations["InterviewsController_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/interviews/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["InterviewsController_remove"];
+        options?: never;
+        head?: never;
+        patch: operations["InterviewsController_update"];
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -1890,6 +1922,31 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
+                        interviews: {
+                            /** Format: uuid */
+                            id: string;
+                            /** Format: date-time */
+                            startsAt: string;
+                            durationMinutes: number | null;
+                            /** @enum {string} */
+                            kind: "screening" | "technical" | "behavioral" | "team" | "final" | "other";
+                            /** @enum {string} */
+                            format: "video" | "phone" | "in_person";
+                            location: string | null;
+                            contacts: {
+                                /** Format: uuid */
+                                id: string;
+                                name: string;
+                            }[];
+                            job: {
+                                /** Format: uuid */
+                                id: string;
+                                company: string;
+                                title: string;
+                                /** @enum {string} */
+                                status: "to_review" | "to_apply" | "applied" | "interviewing" | "offer" | "accepted" | "rejected" | "discarded";
+                            };
+                        }[];
                         tasks: {
                             /** Format: uuid */
                             id: string;
@@ -4291,6 +4348,235 @@ export interface operations {
                 content?: never;
             };
             /** @description Job not found, or cover_letter_not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    InterviewsController_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                jobId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                        /** Format: uuid */
+                        jobId: string;
+                        /** Format: date-time */
+                        startsAt: string;
+                        durationMinutes: number | null;
+                        /** @enum {string} */
+                        kind: "screening" | "technical" | "behavioral" | "team" | "final" | "other";
+                        /** @enum {string} */
+                        format: "video" | "phone" | "in_person";
+                        location: string | null;
+                        notes: string | null;
+                        debrief: string | null;
+                        contacts: {
+                            /** Format: uuid */
+                            id: string;
+                            name: string;
+                        }[];
+                        /** Format: date-time */
+                        createdAt: string;
+                        /** Format: date-time */
+                        updatedAt: string;
+                    }[];
+                };
+            };
+            /** @description Job not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    InterviewsController_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                jobId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: date-time */
+                    startsAt: string;
+                    durationMinutes?: number | null;
+                    /** @enum {string} */
+                    kind: "screening" | "technical" | "behavioral" | "team" | "final" | "other";
+                    /** @enum {string} */
+                    format: "video" | "phone" | "in_person";
+                    location?: string | null;
+                    notes?: string | null;
+                    debrief?: string | null;
+                    contactIds?: string[];
+                    moveToInterviewing?: boolean;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                        /** Format: uuid */
+                        jobId: string;
+                        /** Format: date-time */
+                        startsAt: string;
+                        durationMinutes: number | null;
+                        /** @enum {string} */
+                        kind: "screening" | "technical" | "behavioral" | "team" | "final" | "other";
+                        /** @enum {string} */
+                        format: "video" | "phone" | "in_person";
+                        location: string | null;
+                        notes: string | null;
+                        debrief: string | null;
+                        contacts: {
+                            /** Format: uuid */
+                            id: string;
+                            name: string;
+                        }[];
+                        /** Format: date-time */
+                        createdAt: string;
+                        /** Format: date-time */
+                        updatedAt: string;
+                    };
+                };
+            };
+            /** @description Invalid fields, or a contact not linked to the job (contact_not_linked) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Job not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    InterviewsController_remove: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Interview not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    InterviewsController_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: date-time */
+                    startsAt?: string;
+                    durationMinutes?: number | null;
+                    /** @enum {string} */
+                    kind?: "screening" | "technical" | "behavioral" | "team" | "final" | "other";
+                    /** @enum {string} */
+                    format?: "video" | "phone" | "in_person";
+                    location?: string | null;
+                    notes?: string | null;
+                    debrief?: string | null;
+                    contactIds?: string[];
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                        /** Format: uuid */
+                        jobId: string;
+                        /** Format: date-time */
+                        startsAt: string;
+                        durationMinutes: number | null;
+                        /** @enum {string} */
+                        kind: "screening" | "technical" | "behavioral" | "team" | "final" | "other";
+                        /** @enum {string} */
+                        format: "video" | "phone" | "in_person";
+                        location: string | null;
+                        notes: string | null;
+                        debrief: string | null;
+                        contacts: {
+                            /** Format: uuid */
+                            id: string;
+                            name: string;
+                        }[];
+                        /** Format: date-time */
+                        createdAt: string;
+                        /** Format: date-time */
+                        updatedAt: string;
+                    };
+                };
+            };
+            /** @description Invalid fields, or a contact not linked to the job (contact_not_linked) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Interview not found */
             404: {
                 headers: {
                     [name: string]: unknown;

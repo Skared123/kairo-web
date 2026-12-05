@@ -8,6 +8,7 @@ import { CoverLetterSummary } from "@/components/cover-letter/cover-letter-summa
 import { TailoredCvSummary } from "@/components/tailored-cv/tailored-cv-summary";
 import { CriteriaBadges } from "@/components/criteria-badges";
 import { JobContacts } from "@/components/contacts/job-contacts";
+import { JobInterviews } from "@/components/interviews/job-interviews";
 import { JobStatusBadge } from "@/components/job-status-badge";
 import { Button } from "@/components/ui/button";
 import { toJobOptions } from "@/components/tasks/job-option";
@@ -17,6 +18,7 @@ import { getAiStatus, getAnalysis } from "@/lib/api/analysis";
 import { listContacts } from "@/lib/api/contacts";
 import { getCoverLetter } from "@/lib/api/cover-letters";
 import { getCv } from "@/lib/api/cv";
+import { listInterviews } from "@/lib/api/interviews";
 import { getJob, getJobHistory, listJobs } from "@/lib/api/jobs";
 import { listSkills } from "@/lib/api/learning";
 import { getTailoredCv } from "@/lib/api/tailored-cv";
@@ -29,8 +31,8 @@ import { JobTasks } from "./job-tasks";
 import { StageSelect } from "./stage-select";
 
 /**
- * One job: everything saved about it, its stage and history, its next follow-up, its tasks, its contacts and its AI
- * analysis.
+ * One job: everything saved about it, its stage and history, its next follow-up, its interviews, its tasks, its
+ * contacts and its AI analysis.
  */
 export default function JobPage({ params }: { params: Promise<{ id: string }> }) {
   return (
@@ -54,6 +56,7 @@ async function JobDetail({ params }: { params: Promise<{ id: string }> }) {
   // Every job, for moving a task to another one from its edit dialog; every contact, for linking one.
   const [
     history,
+    interviews,
     tasks,
     jobs,
     contacts,
@@ -70,6 +73,7 @@ async function JobDetail({ params }: { params: Promise<{ id: string }> }) {
     locale,
   ] = await Promise.all([
     getJobHistory(id),
+    listInterviews(id),
     listTasks({ jobId: id }),
     listJobs({}),
     listContacts({ jobId: id }),
@@ -142,6 +146,15 @@ async function JobDetail({ params }: { params: Promise<{ id: string }> }) {
               <Detail label={t("salary")}>{salary && `${salary} ${salaryPeriod}`}</Detail>
               <Detail label={form("fields.source")}>{job.source && form(`options.source.${job.source}`)}</Detail>
             </dl>
+          </Section>
+
+          <Section id={`interviews-${job.id}`} title={t("interviews")}>
+            <JobInterviews
+              jobId={job.id}
+              jobStatus={job.status}
+              interviews={interviews}
+              contacts={contacts.map(({ id, name }) => ({ id, name }))}
+            />
           </Section>
 
           <Section id={`tasks-${job.id}`} title={t("tasks.title")}>

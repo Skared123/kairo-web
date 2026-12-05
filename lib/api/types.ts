@@ -32,6 +32,12 @@ export const JOB_STATUSES = [
 /** A task as the API returns it, with its job's company and title when it has one (API decision 033). */
 export type Task = paths["/tasks"]["get"]["responses"][200]["content"]["application/json"][number];
 
+/** An interview of a job (API decision 078). */
+export type Interview =
+  paths["/jobs/{jobId}/interviews"]["get"]["responses"][200]["content"]["application/json"][number];
+export type InterviewKind = Interview["kind"];
+export type InterviewFormat = Interview["format"];
+
 /** Everything Today shows, as `GET /today` returns it: not filtered by day (API decision 035). */
 export type Today = paths["/today"]["get"]["responses"][200]["content"]["application/json"];
 export type FollowUp = Today["followUps"][number];
