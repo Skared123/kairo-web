@@ -5,18 +5,18 @@
 The web app of Kairo, a job search companion: track applications, get prepared, and act on the right opportunity in
 time. It talks to [`kairo-api`](https://github.com/Skared123/kairo-api), which holds the product docs and every rule.
 
-> **Status:** v0.11 Jobs board. Accounts, with an Account activity page and a notice on Today when the admin reset the
+> **Status:** v0.12 Interviews. Accounts, with an Account activity page and a notice on Today when the admin reset the
 > password, and a Demo badge on the demo account; the jobs table and the jobs board, a column per stage, with drag and
-> drop and a Move to menu, the capture and edit forms, the job detail with its stages, history, tasks, contacts and AI
-> analysis, and the criteria screen; each job's tailored CV in the Harvard format, editable by sections and saved as a
-> PDF; each job's cover letter, written from the CV and an optional note, with where each claim comes from, editable,
-> copied as text or saved as a PDF; the contacts list, forms and detail, with their jobs and conversations; the learning
-> list with its status tabs, skill filter and study focus, the item forms and the skills screen; the My CV screen; the
-> Radar, with its inbox of new postings from the target companies' job boards, Check now, the companies and the filter;
-> Metrics, with the applications per week as bars, the response rate and the results by source and with or without a
-> contact, for the last 4, 12 or 26 weeks; and Today, the home page, with the study focus and the tasks and follow-ups
-> of jobs and contacts by the browser's day, and the Radar's new postings. In Spanish and English. The product idea and
-> roadmap are in `kairo-api/docs/IDEA.md`.
+> drop and a Move to menu, the capture and edit forms, the job detail with its stages, history, interviews, tasks,
+> contacts and AI analysis, and the criteria screen; each job's tailored CV in the Harvard format, editable by sections
+> and saved as a PDF; each job's cover letter, written from the CV and an optional note, with where each claim comes
+> from, editable, copied as text or saved as a PDF; the contacts list, forms and detail, with their jobs and
+> conversations; the learning list with its status tabs, skill filter and study focus, the item forms and the skills
+> screen; the My CV screen; the Radar, with its inbox of new postings from the target companies' job boards, Check now,
+> the companies and the filter; Metrics, with the applications per week as bars, the response rate and the results by
+> source and with or without a contact, for the last 4, 12 or 26 weeks; and Today, the home page, with the study focus,
+> the coming interviews with their prep, the tasks and follow-ups of jobs and contacts by the browser's day, and the
+> Radar's new postings. In Spanish and English. The product idea and roadmap are in `kairo-api/docs/IDEA.md`.
 
 ## Stack
 
@@ -63,6 +63,9 @@ admin account; after that, the admin creates every other account from **Admin**.
   any; it shows a **Demo** badge in the header.
 - **The jobs board.** **Board** on the jobs page shows a column per stage, the closed ones folded. Drag a card by its
   handle, with the mouse, a finger or the keyboard (Space, the arrows, Space), or use its **Move to…** menu.
+- **Interviews.** On a job's page, **Schedule interview** records a round with its day, time, kind, format, place
+  and who interviews you; for a job not yet in Interviewing it offers to move it there. Once it has passed, write how
+  it went. Today puts the coming ones first, with the job's open tasks as their prep and a link to its analysis.
 - **The Radar.** Paste a company's careers page on Greenhouse, Lever or Ashby, set the filter, and the API checks
   every day; new postings wait in the inbox until you add them to your jobs or dismiss them.
 - **Metrics.** Counted from the stages you move your jobs through: a job is an application once it reaches
