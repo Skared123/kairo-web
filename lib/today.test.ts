@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { ContactFollowUp, FollowUp, Task } from "./api/types";
+import type { ContactFollowUp, FollowUp, Task, TodayInterview } from "./api/types";
 import { addDays, groupToday, localDay, type TodayItem } from "./today";
 
 // Monday 23 November 2026, as the browser would see it.
@@ -27,9 +27,29 @@ function contactFollowUp(id: string, on: string): ContactFollowUp {
   return { contact: { id, name: id, company: null }, on, note: null };
 }
 
+/** An interview at a local time on a day of November 2026. */
+function interview(id: string, day: number, hour: number): TodayInterview {
+  return {
+    id,
+    startsAt: new Date(2026, 10, day, hour).toISOString(),
+    durationMinutes: null,
+    kind: "technical",
+    format: "video",
+    location: null,
+    contacts: [],
+    job: { id: `job-${id}`, company: "Acme", title: "Engineer", status: "interviewing" },
+  };
+}
+
 const ids = (items: TodayItem[]) =>
   items.map((item) =>
-    item.kind === "task" ? item.task.id : item.kind === "followUp" ? item.followUp.job.id : item.followUp.contact.id,
+    item.kind === "interview"
+      ? item.interview.id
+      : item.kind === "task"
+        ? item.task.id
+        : item.kind === "followUp"
+          ? item.followUp.job.id
+          : item.followUp.contact.id,
   );
 
 describe("localDay and addDays", () => {
@@ -45,7 +65,7 @@ describe("localDay and addDays", () => {
 
 describe("groupToday", () => {
   it("is empty without tasks or follow-ups", () => {
-    expect(groupToday({ tasks: [], followUps: [], contactFollowUps: [] }, TODAY)).toEqual({
+    expect(groupToday({ interviews: [], tasks: [], followUps: [], contactFollowUps: [] }, TODAY)).toEqual({
       overdue: [],
       today: [],
       upcoming: [],
@@ -58,6 +78,7 @@ describe("groupToday", () => {
   it("puts each open item in its section by day", () => {
     const sections = groupToday(
       {
+        interviews: [],
         tasks: [
           task("yesterday", { dueOn: "2026-11-22" }),
           task("today", { dueOn: "2026-11-23" }),
@@ -81,6 +102,7 @@ describe("groupToday", () => {
   it("sorts by day; on the same day, jobs' follow-ups, then contacts', then tasks", () => {
     const sections = groupToday(
       {
+        interviews: [],
         tasks: [task("late task", { dueOn: "2026-11-20" }), task("later task", { dueOn: "2026-11-21" })],
         followUps: [followUp("late follow-up", "2026-11-21"), followUp("oldest", "2026-11-01")],
         contactFollowUps: [
@@ -100,10 +122,33 @@ describe("groupToday", () => {
     ]);
   });
 
+  it("puts interviews first on their day, by time, and leaves out those of an earlier day (API decision 079)", () => {
+    const sections = groupToday(
+      {
+        interviews: [
+          interview("yesterday night", 22, 21),
+          interview("this morning", 23, 9),
+          interview("this afternoon", 23, 16),
+          interview("tomorrow", 24, 12),
+          interview("in nine days", 32, 10),
+        ],
+        tasks: [task("task today", { dueOn: "2026-11-23" }), task("task tomorrow", { dueOn: "2026-11-24" })],
+        followUps: [followUp("acme", "2026-11-23")],
+        contactFollowUps: [],
+      },
+      TODAY,
+    );
+    expect(ids(sections.today)).toEqual(["this morning", "this afternoon", "acme", "task today"]);
+    expect(ids(sections.upcoming)).toEqual(["tomorrow", "task tomorrow"]);
+    expect(ids(sections.later)).toEqual(["in nine days"]);
+    expect(sections.overdue).toEqual([]);
+  });
+
   it("shows only the tasks done today, the latest first, and never as open", () => {
     const at = (hour: number, day = 23) => new Date(2026, 10, day, hour).toISOString();
     const sections = groupToday(
       {
+        interviews: [],
         tasks: [
           task("this morning", { dueOn: "2026-11-23", doneAt: at(8) }),
           task("just now", { doneAt: at(9) }),

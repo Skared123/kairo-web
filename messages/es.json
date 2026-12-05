@@ -604,6 +604,14 @@
     "radar": {
       "found": "El Radar encontró {count, plural, one {# vacante nueva} other {# vacantes nuevas}}.",
       "link": "Ver bandeja"
+    },
+    "interview": {
+      "label": "Entrevista · {when}",
+      "over": "Ya pasó.",
+      "prep": "Preparación",
+      "prepFor": "Preparación para {job}",
+      "noPrep": "No hay tareas abiertas para esta vacante.",
+      "analysis": "Ver el análisis de la vacante"
     }
   },
   "Tasks": {

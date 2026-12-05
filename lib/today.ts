@@ -1,10 +1,11 @@
-import type { ContactFollowUp, FollowUp, Task, Today } from "./api/types";
+import type { ContactFollowUp, FollowUp, Task, Today, TodayInterview } from "./api/types";
 
 /**
- * One line in Today: a task, a job's follow-up or a contact's (API decision 037), with the day it is due (null for a
- * task without one).
+ * One line in Today: an interview (API decision 079), a task, a job's follow-up or a contact's (API decision 037),
+ * with the day it is due (null for a task without one).
  */
 export type TodayItem =
+  | { kind: "interview"; day: string; interview: TodayInterview }
   | { kind: "task"; day: string | null; task: Task }
   | { kind: "followUp"; day: string; followUp: FollowUp }
   | { kind: "contactFollowUp"; day: string; followUp: ContactFollowUp };
@@ -40,17 +41,26 @@ export function addDays(day: string, days: number): string {
 
 /**
  * Sorts what `GET /today` answered into Today's sections, for the browser's `today` (YYYY-MM-DD, API decision 035).
- * Within a section, items go by day; on the same day, jobs' follow-ups, then contacts', then tasks; otherwise in the
- * API's order.
+ * Within a section, items go by day; on the same day, interviews by time, then jobs' follow-ups, then contacts', then
+ * tasks; otherwise in the API's order. An interview is never overdue: one from an earlier day is left out, as the
+ * API only keeps it for "earlier today" in other time zones.
  */
 export function groupToday(
-  { tasks, followUps, contactFollowUps }: Pick<Today, "tasks" | "followUps" | "contactFollowUps">,
+  {
+    interviews,
+    tasks,
+    followUps,
+    contactFollowUps,
+  }: Pick<Today, "interviews" | "tasks" | "followUps" | "contactFollowUps">,
   today: string,
 ): TodaySections {
   const lastUpcoming = addDays(today, UPCOMING_DAYS);
   const sections: TodaySections = { overdue: [], today: [], upcoming: [], later: [], noDate: [], doneToday: [] };
 
   const items: TodayItem[] = [
+    ...interviews
+      .map((interview): TodayItem => ({ kind: "interview", day: localDay(new Date(interview.startsAt)), interview }))
+      .filter((item) => item.day! >= today),
     ...followUps.map((followUp): TodayItem => ({ kind: "followUp", day: followUp.on, followUp })),
     ...contactFollowUps.map((followUp): TodayItem => ({ kind: "contactFollowUp", day: followUp.on, followUp })),
     ...tasks.filter((task) => !task.doneAt).map((task): TodayItem => ({ kind: "task", day: task.dueOn, task })),

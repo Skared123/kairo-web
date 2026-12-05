@@ -42,6 +42,8 @@ export type InterviewFormat = Interview["format"];
 export type Today = paths["/today"]["get"]["responses"][200]["content"]["application/json"];
 export type FollowUp = Today["followUps"][number];
 export type ContactFollowUp = Today["contactFollowUps"][number];
+/** An upcoming interview, with its job and contacts (API decision 079). */
+export type TodayInterview = Today["interviews"][number];
 
 /** A contact as the API returns it, with its jobs and the day of its latest conversation (API decisions 036 to 038). */
 export type Contact = paths["/contacts"]["get"]["responses"][200]["content"]["application/json"][number];

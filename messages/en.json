@@ -604,6 +604,14 @@
     "radar": {
       "found": "The Radar found {count, plural, one {# new posting} other {# new postings}}.",
       "link": "See the inbox"
+    },
+    "interview": {
+      "label": "Interview · {when}",
+      "over": "It is over.",
+      "prep": "Prep",
+      "prepFor": "Prep for {job}",
+      "noPrep": "No open tasks for this job.",
+      "analysis": "See the job's analysis"
     }
   },
   "Tasks": {

@@ -5,6 +5,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { useId, type ReactNode } from "react";
 import { FollowUpLine } from "@/components/follow-ups/follow-up-line";
 import { contactTarget, jobTarget } from "@/components/follow-ups/follow-up-target";
+import { TodayInterview } from "@/components/interviews/today-interview";
 import { FocusCard } from "@/components/learning/focus-card";
 import type { JobOption } from "@/components/tasks/job-option";
 import { QuickAddTask } from "@/components/tasks/quick-add-task";
@@ -13,8 +14,8 @@ import { Button } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
 import type { Task, Today } from "@/lib/api/types";
 import { cn } from "@/lib/utils";
-import { groupToday, type TodayItem } from "@/lib/today";
-import { useBrowserDay } from "@/lib/use-browser-day";
+import { groupToday, localDay, type TodayItem } from "@/lib/today";
+import { useBrowserNow } from "@/lib/use-browser-now";
 
 /**
  * Today's sections, sorted with the browser's own day (API decision 035). Rendered only in the browser: the server
@@ -23,12 +24,19 @@ import { useBrowserDay } from "@/lib/use-browser-day";
 export function TodayView({ data, jobs }: { data: Today; jobs: JobOption[] }) {
   const t = useTranslations("Today");
   const locale = useLocale();
-  const today = useBrowserDay();
-  if (!today) {
+  const now = useBrowserNow();
+  if (now === null) {
     return null;
   }
+  const today = localDay(new Date(now));
   const sections = groupToday(data, today);
-  const context: SectionContext = { jobs, today, dayLabel: (day) => formatShortDay(day, locale) };
+  const context: SectionContext = {
+    jobs,
+    today,
+    now,
+    dayLabel: (day) => formatShortDay(day, locale),
+    openTasksOf: (jobId) => data.tasks.filter((task) => !task.doneAt && task.job?.id === jobId),
+  };
   const nothingOpen =
     sections.overdue.length +
       sections.today.length +
@@ -63,14 +71,23 @@ export function TodayView({ data, jobs }: { data: Today; jobs: JobOption[] }) {
   );
 }
 
-/** What every line needs: the job options for tasks, the browser's day and how a day reads. */
-type SectionContext = { jobs: JobOption[]; today: string; dayLabel: (day: string) => string };
+/**
+ * What every line needs: the job options for tasks, the browser's day and minute, how a day reads, and a job's open
+ * tasks, an interview's prep.
+ */
+type SectionContext = {
+  jobs: JobOption[];
+  today: string;
+  now: number;
+  dayLabel: (day: string) => string;
+  openTasksOf: (jobId: string) => Task[];
+};
 
 /** One section with its count; left out when empty. A collapsed one opens on a click. */
 function Section({
   title,
   items,
-  context: { jobs, today, dayLabel },
+  context: { jobs, today, now, dayLabel, openTasksOf },
   danger,
   collapsed,
   showDay,
@@ -89,7 +106,16 @@ function Section({
   const list = (
     <ul className="divide-y rounded-lg border">
       {items.map((item) =>
-        item.kind === "task" ? (
+        item.kind === "interview" ? (
+          <TodayInterview
+            key={`interview-${item.interview.id}`}
+            interview={item.interview}
+            openTasks={openTasksOf(item.interview.job.id)}
+            withDay={!!showDay}
+            now={now}
+            dayLabel={dayLabel}
+          />
+        ) : item.kind === "task" ? (
           <TaskLine
             key={item.task.id}
             task={item.task}
